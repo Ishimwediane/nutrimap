@@ -13,17 +13,16 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-
 st.markdown("""
 <style>
     /* Main background */
     .main {
-        background: linear-gradient(135deg, #f0f4f8 0%, #f7f9fc 100%);
+        background: linear-gradient(135deg, #f5f7fa 0%, #f9fafb 100%);
     }
     
     /* Sidebar styling */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        background: linear-gradient(180deg, #34495e 0%, #2c3e50 100%);
         transition: width 0.3s ease;
     }
     
@@ -31,111 +30,81 @@ st.markdown("""
         padding-top: 1rem;
     }
     
-    /* Sidebar collapsed state */
-    [data-testid="stSidebar"][aria-expanded="false"] {
-        width: 80px !important;
-        min-width: 80px !important;
-    }
-    
-    [data-testid="stSidebar"][aria-expanded="true"] {
-        width: 280px !important;
-    }
-    
     /* Header styling */
     .dashboard-header {
         background: white;
-        padding: 25px 35px;
-        border-radius: 15px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        margin-bottom: 30px;
-        border-bottom: 3px solid #3498db;
+        padding: 20px 30px;
+        border-radius: 12px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+        margin-bottom: 25px;
+        border-top: 3px solid #3498db;
     }
     
     /* Metric cards */
     .metric-card {
         background: white;
-        padding: 25px;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-        border-left: 4px solid #3498db;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
         height: 100%;
-        transition: transform 0.2s;
+        transition: transform 0.2s, box-shadow 0.2s;
     }
     
     .metric-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
     
     .metric-value {
-        font-size: 2.8rem;
+        font-size: 2.2rem;
         font-weight: 700;
         color: #2c3e50;
-        margin: 10px 0;
+        margin: 8px 0;
+        line-height: 1;
     }
     
     .metric-label {
-        font-size: 0.85rem;
+        font-size: 0.75rem;
         color: #7f8c8d;
         text-transform: uppercase;
-        letter-spacing: 0.8px;
+        letter-spacing: 0.5px;
         font-weight: 600;
-    }
-    
-    .metric-change {
-        font-size: 0.85rem;
-        padding: 5px 12px;
-        border-radius: 20px;
-        display: inline-block;
-        margin-top: 8px;
-        font-weight: 600;
-    }
-    
-    .change-positive {
-        background: #d5f4e6;
-        color: #27ae60;
-    }
-    
-    .change-negative {
-        background: #fadbd8;
-        color: #e74c3c;
     }
     
     /* Section styling */
     .section-card {
         background: white;
-        padding: 30px;
+        padding: 25px;
         border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-        margin-bottom: 25px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+        margin-bottom: 20px;
     }
     
     .section-title {
-        font-size: 1.15rem;
+        font-size: 1rem;
         font-weight: 700;
         color: #2c3e50;
-        margin-bottom: 25px;
-        padding-bottom: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
         border-bottom: 2px solid #ecf0f1;
     }
     
     /* Progress bars */
     .progress-item {
-        margin-bottom: 20px;
+        margin-bottom: 18px;
     }
     
     .progress-label {
         display: flex;
         justify-content: space-between;
-        margin-bottom: 10px;
-        font-size: 0.9rem;
+        margin-bottom: 8px;
+        font-size: 0.85rem;
         color: #34495e;
-        font-weight: 600;
     }
     
     .progress-bar-container {
         background: #ecf0f1;
-        height: 10px;
+        height: 8px;
         border-radius: 10px;
         overflow: hidden;
     }
@@ -149,54 +118,22 @@ st.markdown("""
     
     /* District cards */
     .district-card {
-        background: linear-gradient(135deg, #ebf5fb 0%, #d6eaf8 100%);
-        padding: 18px;
-        border-radius: 12px;
+        background: #f8fffe;
+        padding: 15px;
+        border-radius: 10px;
         margin-bottom: 12px;
-        border-left: 4px solid #3498db;
         transition: all 0.3s;
     }
     
     .district-card:hover {
-        transform: translateX(8px);
-        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
+        transform: translateX(5px);
+        box-shadow: 0 2px 10px rgba(52, 152, 219, 0.15);
     }
     
     .district-name {
         font-weight: 700;
         color: #2c3e50;
-        font-size: 1.05rem;
-    }
-    
-    /* Icon styling */
-    .metric-icon {
-        font-size: 2.5rem;
-        opacity: 0.15;
-    }
-    
-    /* Nav button styling */
-    .nav-button {
-        background: rgba(255, 255, 255, 0.1);
-        border: none;
-        border-radius: 10px;
-        padding: 15px;
-        margin: 8px 0;
-        color: white;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s;
-        width: 100%;
-        text-align: left;
-    }
-    
-    .nav-button:hover {
-        background: rgba(255, 255, 255, 0.2);
-        transform: translateX(5px);
-    }
-    
-    .nav-button.active {
-        background: #3498db;
-        border-left: 4px solid white;
+        font-size: 0.95rem;
     }
     
     /* Hide streamlit branding */
@@ -291,58 +228,52 @@ with st.sidebar:
         </p>
     </div>
     """, unsafe_allow_html=True)
-    
-    st.markdown("<br><br>", unsafe_allow_html=True)
-    
-    st.markdown("""
-    <div style="position: fixed; bottom: 20px; color: rgba(255,255,255,0.5); font-size: 0.75rem;">
-        <p>ℹ️ About</p>
-        <p>🔍 Search</p>
-        <p>⚙️ Settings</p>
-    </div>
-    """, unsafe_allow_html=True)
 
 # Header
 st.markdown("""
 <div class="dashboard-header">
-    <h1 style="color: #2c3e50; margin: 0; font-size: 1.9rem; display: flex; align-items: center; gap: 15px;">
-        <span style="font-size: 2.5rem;">📊</span>
+    <h1 style="color: #2c3e50; margin: 0; font-size: 1.7rem; display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 2rem;">📊</span>
         Rwanda at a Glance 
-        <span style="color: #7f8c8d; font-size: 1.1rem; font-weight: 400; margin-left: 10px;">- Where Rwanda Stands Today</span>
+        <span style="color: #7f8c8d; font-size: 1rem; font-weight: 400; margin-left: 8px;">- Where Rwanda Stands Today</span>
     </h1>
 </div>
 """, unsafe_allow_html=True)
 
 if page == "🏠 Overview":
-    # Key Metrics Cards
-    col1, col2, col3, col4 = st.columns(4)
+    # Key Metrics Cards - Updated Design
+    col1, col2, col3, col4, col5 = st.columns(5)
 
     metrics = [
-        {"label": "Stunting Rate Avg", "value": "38.2%", "change": "▼ -6.1%", "compare": "△ 2023 vs 2015", "icon": "📊", "negative": False},
-        {"label": "Dietary Diversity", "value": "6.8/10", "change": "▲ +1.6", "compare": "△ 2023 vs 2015", "icon": "🍎", "negative": False},
-        {"label": "Anemia Prevalence", "value": "36.5%", "change": "▼ -1.7%", "compare": "△ 2023 vs 2015", "icon": "💊", "negative": False},
-        {"label": "Total Population U5", "value": "1.18M", "change": "▲ +2.3%", "compare": "△ 2023 vs 2015", "icon": "👶", "negative": False}
+        {"label": "Stunting Rate Avg", "value": "38.2%", "change": "▼ -6.1%", "compare": "2023 vs 2015", "icon": "📊", "icon_bg": "#3498db"},
+        {"label": "Dietary Diversity", "value": "6.8/10", "change": "▲ +1.6", "compare": "2023 vs 2015", "icon": "🍎", "icon_bg": "#27ae60"},
+        {"label": "Anemia Prevalence", "value": "36.5%", "change": "▼ -1.7%", "compare": "2023 vs 2015", "icon": "💊", "icon_bg": "#9b59b6"},
+        {"label": "Anemia Prevalence", "value": "36.5%", "change": "▼ -1.7%", "compare": "2023", "icon": "💊", "icon_bg": "#e67e22"},
+        {"label": "Total Population U5", "value": "1.18M", "change": "▲ +2.3%", "compare": "2023 vs 2015", "icon": "👶", "icon_bg": "#f39c12"}
     ]
 
-    for col, metric in zip([col1, col2, col3, col4], metrics):
+    for col, metric in zip([col1, col2, col3, col4, col5], metrics):
         with col:
-            change_class = "change-positive" if not metric["negative"] else "change-negative"
             st.markdown(f"""
-            <div class="metric-card">
-                <div style="display: flex; justify-content: space-between; align-items: start;">
-                    <div class="metric-label">{metric["label"]}</div>
-                    <div class="metric-icon">{metric["icon"]}</div>
+            <div class="metric-card" style="border-top: 3px solid {metric['icon_bg']};">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <div style="background: {metric['icon_bg']}; width: 42px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+                        {metric["icon"]}
+                    </div>
+                    <div class="metric-label" style="margin: 0; font-size: 0.7rem; line-height: 1.3;">{metric["label"]}</div>
                 </div>
                 <div class="metric-value">{metric["value"]}</div>
-                <div class="metric-change {change_class}">{metric["change"]}</div>
-                <div style="color: #95a5a6; font-size: 0.75rem; margin-top: 8px;">{metric["compare"]}</div>
+                <div style="display: flex; align-items: center; gap: 6px; margin-top: 8px;">
+                    <span style="background: #d5f4e6; color: #27ae60; padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 600;">{metric["change"]}</span>
+                    <span style="color: #95a5a6; font-size: 0.65rem;">{metric["compare"]}</span>
+                </div>
             </div>
             """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     # Main content area
-    col_main, col_sidebar = st.columns([2.5, 1])
+    col_main, col_sidebar = st.columns([2, 1])
 
     with col_main:
         st.markdown('<div class="section-card">', unsafe_allow_html=True)
@@ -361,13 +292,13 @@ if page == "🏠 Overview":
             st.markdown(f"""
             <div class="progress-item">
                 <div class="progress-label">
-                    <span><strong>{intervention['name']}</strong></span>
+                    <span style="font-weight: 600; color: #2c3e50;">{intervention['name']}</span>
                     <span style="color: #3498db; font-weight: 700;">{intervention['value']}%</span>
                 </div>
                 <div class="progress-bar-container">
                     <div class="progress-bar-fill" style="width: {intervention['value']}%"></div>
                 </div>
-                <div style="color: #27ae60; font-size: 0.75rem; margin-top: 6px; font-weight: 600;">▲ {intervention['change']}% improvement</div>
+                <div style="color: #27ae60; font-size: 0.7rem; margin-top: 4px; font-weight: 600;">▲ {intervention['change']}% improvement</div>
             </div>
             """, unsafe_allow_html=True)
         
@@ -409,8 +340,8 @@ if page == "🏠 Overview":
             plot_bgcolor='rgba(0,0,0,0)',
             coloraxis_colorbar=dict(
                 title="Stunting %",
-                thickness=18,
-                len=0.7
+                thickness=15,
+                len=0.6
             )
         )
         
@@ -422,25 +353,27 @@ if page == "🏠 Overview":
         st.markdown('<div class="section-card">', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Outstanding Districts</div>', unsafe_allow_html=True)
         
-        top_districts = district_df.nsmallest(3, 'Stunting')[['District', 'Stunting']]
+        top_districts = district_df.nsmallest(2, 'Stunting')[['District', 'Stunting']]
         
-        flags = ["🟢", "🔵", "🟡"]
         for idx, (_, row) in enumerate(top_districts.iterrows()):
             performance = 100 - row['Stunting']
+            icon_color = "#27ae60" if idx == 0 else "#3498db"
             st.markdown(f"""
-            <div class="district-card">
+            <div class="district-card" style="border-left: 3px solid {icon_color};">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <div style="font-size: 1.8rem; margin-bottom: 5px;">{flags[idx]}</div>
-                        <div class="district-name">{row['District']}</div>
-                    </div>
-                    <div style="text-align: right;">
-                        <div style="font-size: 1.6rem; font-weight: 700; color: #3498db;">{row['Stunting']:.1f}%</div>
-                        <div style="font-size: 0.75rem; color: #7f8c8d;">stunting</div>
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                            <div style="background: {icon_color}; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: white; font-weight: bold;">
+                                {idx + 1}
+                            </div>
+                            <div class="district-name">{row['District']}</div>
+                        </div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: {icon_color}; margin-top: 8px;">{row['Stunting']:.1f}%</div>
+                        <div style="font-size: 0.7rem; color: #7f8c8d; margin-top: 2px;">stunting rate</div>
                     </div>
                 </div>
-                <div style="width: 100%; background: #ecf0f1; height: 6px; border-radius: 3px; margin-top: 12px;">
-                    <div style="width: {performance}%; background: linear-gradient(90deg, #27ae60 0%, #229954 100%); height: 100%; border-radius: 3px;"></div>
+                <div style="width: 100%; background: #ecf0f1; height: 5px; border-radius: 3px; margin-top: 10px;">
+                    <div style="width: {performance}%; background: {icon_color}; height: 100%; border-radius: 3px;"></div>
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -448,17 +381,22 @@ if page == "🏠 Overview":
         st.markdown('</div>', unsafe_allow_html=True)
         
         # Risk Districts
-        st.markdown('<div class="section-card" style="background: #fff5f5;">', unsafe_allow_html=True)
-        st.markdown('<div class="section-title" style="color: #e74c3c;">⚠️ High Risk Districts</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-card" style="background: #fff5f5; border-left: 3px solid #e74c3c;">', unsafe_allow_html=True)
+        st.markdown('<div class="section-title" style="color: #e74c3c;"><span style="margin-right: 8px;">⚠️</span>High Risk Districts</div>', unsafe_allow_html=True)
         
-        risk_districts = district_df.nlargest(3, 'Stunting')[['District', 'Stunting']]
+        risk_districts = district_df.nlargest(1, 'Stunting')[['District', 'Stunting']]
         
         for idx, (_, row) in enumerate(risk_districts.iterrows()):
             st.markdown(f"""
-            <div style="background: #fadbd8; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #e74c3c;">
-                <div style="display: flex; justify-content: space-between;">
-                    <strong style="color: #c0392b;">{row['District']}</strong>
-                    <span style="color: #e74c3c; font-weight: 700;">{row['Stunting']:.1f}%</span>
+            <div style="background: #fadbd8; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #e74c3c;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="color: #c0392b; font-size: 0.9rem;">{row['District']}</strong>
+                        <div style="font-size: 0.7rem; color: #7f8c8d; margin-top: 2px;">High malnutrition</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="color: #e74c3c; font-weight: 700; font-size: 1.3rem;">{row['Stunting']:.1f}%</span>
+                    </div>
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -476,19 +414,19 @@ if page == "🏠 Overview":
         y=trend_df['Stunting'],
         mode='lines+markers',
         name='Stunting',
-        line=dict(color='#3498db', width=4),
-        marker=dict(size=12, color='#3498db', line=dict(color='white', width=2)),
+        line=dict(color='#3498db', width=3),
+        marker=dict(size=10, color='#3498db', line=dict(color='white', width=2)),
         fill='tonexty',
-        fillcolor='rgba(52, 152, 219, 0.1)'
+        fillcolor='rgba(52, 152, 219, 0.08)'
     ))
 
     fig_trend.update_layout(
         xaxis_title="",
         yaxis_title="Percentage (%)",
         yaxis_range=[30, 50],
-        plot_bgcolor='rgba(236, 240, 241, 0.3)',
+        plot_bgcolor='rgba(236, 240, 241, 0.2)',
         paper_bgcolor='rgba(0,0,0,0)',
-        height=350,
+        height=320,
         showlegend=False,
         xaxis=dict(
             showgrid=False,
@@ -510,8 +448,8 @@ if page == "🏠 Overview":
         showarrow=True,
         arrowhead=2,
         bgcolor="#e74c3c",
-        font=dict(color="white", size=11),
-        borderpad=6
+        font=dict(color="white", size=10),
+        borderpad=5
     )
     
     fig_trend.add_annotation(
@@ -520,8 +458,8 @@ if page == "🏠 Overview":
         showarrow=True,
         arrowhead=2,
         bgcolor="#27ae60",
-        font=dict(color="white", size=11),
-        borderpad=6
+        font=dict(color="white", size=10),
+        borderpad=5
     )
 
     st.plotly_chart(fig_trend, use_container_width=True)
@@ -529,12 +467,14 @@ if page == "🏠 Overview":
 
     # Context box
     st.markdown("""
-    <div class="section-card" style="background: linear-gradient(135deg, #ebf5fb 0%, #d6eaf8 100%); border-left: 4px solid #3498db;">
-        <div style="display: flex; gap: 25px; align-items: center;">
-            <div style="font-size: 4rem;">🇷🇼</div>
-            <div>
-                <h3 style="color: #2c3e50; margin: 0 0 10px 0;">Regional Context</h3>
-                <p style="color: #34495e; font-size: 0.95rem; line-height: 1.7; margin: 0;">
+    <div class="section-card" style="background: linear-gradient(135deg, #e8f4f8 0%, #d4e9f2 100%); border-left: 4px solid #3498db;">
+        <div style="display: flex; gap: 20px; align-items: flex-start;">
+            <div style="background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <div style="font-size: 3.5rem;">🇷🇼</div>
+            </div>
+            <div style="flex: 1;">
+                <h3 style="color: #2c3e50; margin: 0 0 12px 0; font-size: 1.1rem; font-weight: 700;">Regional Context</h3>
+                <p style="color: #34495e; font-size: 0.88rem; line-height: 1.8; margin: 0;">
                     <strong>Southern Rwanda</strong> leads in malnutrition prevalence with an average rate of <strong>42%</strong>, 
                     which is 7 percentage points higher than Northern Rwanda (35%). Within Southern Rwanda, 
                     <strong>Nyamagabe, Nyaruguru, and Huye</strong> are the most affected districts with rates between 40-45%. 
