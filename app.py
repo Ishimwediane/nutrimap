@@ -4,6 +4,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import numpy as np
+import json
 
 # Page configuration
 st.set_page_config(
@@ -146,54 +147,117 @@ st.markdown("""
 # Sample data
 @st.cache_data
 def load_data():
-    district_data = pd.DataFrame({
-        'District': ['Nyamagabe', 'Nyaruguru', 'Gakenke', 'Ngororero', 'Nyamasheke', 
-                     'Muhanga', 'Kamonyi', 'Kigali', 'Musanze', 'Rubavu',
-                     'Bugesera', 'Gatsibo', 'Kayonza', 'Kirehe', 'Rwamagana'],
-        'Stunting': [45.2, 43.8, 42.1, 40.5, 39.8, 36.2, 35.8, 28.3, 32.1, 33.5,
-                     37.8, 39.2, 38.5, 41.2, 36.9],
-        'Wasting': [3.8, 3.2, 2.9, 2.5, 2.8, 2.1, 2.0, 1.5, 1.8, 2.2,
-                    2.6, 2.9, 2.7, 3.1, 2.4],
-        'Anemia': [42.1, 40.5, 38.9, 37.2, 36.8, 34.5, 33.9, 28.1, 30.5, 31.8,
-                   35.2, 37.8, 36.4, 39.1, 34.8],
-        'Underweight': [15.2, 14.8, 13.1, 12.5, 12.8, 10.1, 9.8, 7.3, 8.5, 9.2,
-                        11.8, 13.2, 12.5, 14.1, 10.9],
-        'Poverty_Rate': [56.3, 51.2, 48.7, 45.3, 44.1, 38.2, 36.8, 16.8, 28.3, 32.1,
-                         42.5, 46.8, 44.2, 49.5, 40.1],
-        'Water_Access': [68.5, 71.2, 74.8, 76.5, 73.2, 82.1, 83.5, 94.2, 88.5, 85.3,
-                         78.2, 75.5, 77.8, 72.3, 80.5],
-        'Sanitation_Access': [72.3, 75.1, 78.5, 80.2, 76.8, 85.5, 87.2, 96.5, 91.2, 88.7,
-                              82.1, 79.3, 81.5, 76.8, 84.2],
-        'Vit_A_Coverage': [82.5, 79.2, 85.8, 87.5, 84.2, 89.1, 91.5, 95.2, 93.5, 90.3,
-                          86.2, 83.5, 85.8, 81.3, 88.5],
-        'Immunization': [88.5, 85.2, 91.8, 92.5, 89.2, 94.1, 96.5, 98.2, 97.5, 95.3,
-                        92.2, 89.5, 91.8, 87.3, 94.5],
-        'Food_Insecurity': [28.5, 26.8, 24.2, 22.5, 23.8, 18.9, 17.2, 8.5, 12.3, 15.8,
-                           21.5, 23.8, 22.1, 25.9, 19.8],
-        'Dietary_Diversity': [4.2, 4.5, 5.1, 5.5, 5.2, 6.8, 7.1, 8.5, 7.5, 6.9,
-                             5.9, 5.2, 5.7, 4.8, 6.5],
-        'Mother_Education_Secondary': [35.2, 38.5, 42.3, 45.8, 41.2, 52.1, 55.8, 78.5, 62.3, 58.7,
-                                       48.5, 42.8, 46.5, 38.9, 51.2],
-        'Avg_Income_USD': [850, 920, 1050, 1180, 1020, 1450, 1520, 2850, 1850, 1680,
-                          1150, 1020, 1180, 920, 1380],
-        'Population_U5': [85200, 78500, 72300, 68500, 71200, 58300, 55800, 125000, 82500, 88300,
-                         69500, 75800, 71200, 79800, 62500],
-        'Health_Facility_Dist_KM': [8.5, 7.8, 6.2, 5.8, 7.2, 4.5, 4.2, 2.1, 3.5, 4.8,
-                                    6.8, 7.5, 6.9, 8.2, 5.5],
-        'Lat': [-2.45, -2.58, -1.68, -1.88, -2.32, -2.08, -2.02, -1.95, -1.50, -1.68,
-                -2.20, -1.52, -1.88, -2.12, -1.98],
-        'Lon': [29.51, 29.33, 29.77, 29.53, 29.12, 29.75, 29.91, 30.06, 29.63, 29.27,
-                30.15, 30.42, 30.52, 30.62, 30.43]
+    # Build district-level dataset entirely from CSVs (latest year per district)
+    # 1) Nutrition/health
+    nut = pd.read_csv('rwanda_nutrition_health_2005_2025.csv')
+    nut_latest = (
+        nut.sort_values(['District', 'Year'])
+           .groupby('District', as_index=False)
+           .tail(1)
+           .rename(columns={
+               'Stunting %': 'Stunting',
+               'Wasting %': 'Wasting',
+               'Underweight %': 'Underweight',
+               'Anemia %': 'Anemia',
+               'Vitamin A %': 'Vit_A_Coverage',
+               'Immunization %': 'Immunization'
+           })
+    )
+    base = nut_latest[['District', 'Province', 'Year', 'Stunting', 'Wasting', 'Underweight', 'Anemia', 'Vit_A_Coverage', 'Immunization']]
+
+    # 2) Poverty/household (full 30 districts)
+    pov = pd.read_csv('rwanda_poverty_household_2005_2025_full_30districts.csv')
+    pov_latest = (
+        pov.sort_values(['District', 'Year'])
+           .groupby('District', as_index=False)
+           .tail(1)
+           .rename(columns={
+               'Poverty headcount (%)': 'Poverty_Rate',
+               "Mother's education level (%)": 'Mother_Education_Secondary',
+               'Household income (RWF)': 'Household_Income_RWF'
+           })
+    )
+    # Approximate conversion RWF->USD to keep app axis label consistent
+    pov_latest['Avg_Income_USD'] = pov_latest['Household_Income_RWF'] / 1200.0
+    base = base.merge(pov_latest[['District', 'Poverty_Rate', 'Mother_Education_Secondary', 'Avg_Income_USD']], on='District', how='left')
+
+    # 3) Agriculture/food (diet diversity and food insecurity)
+    ag = pd.read_csv('rwanda_agriculture_food_2005_2025_full_30districts.csv')
+    ag_latest = (
+        ag.sort_values(['District', 'Year'])
+          .groupby('District', as_index=False)
+          .tail(1)
+          .rename(columns={
+              'Dietary_Diversity_Score': 'Dietary_Diversity',
+              'Food_Insecurity_pct': 'Food_Insecurity'
+          })
+    )
+    base = base.merge(ag_latest[['District', 'Dietary_Diversity', 'Food_Insecurity']], on='District', how='left')
+
+    # 4) Environment/access (water, sanitation, health distance)
+    env = pd.read_csv('rwanda_environment_access_2005_2025_full_30districts.csv')
+    env_latest = (
+        env.sort_values(['District', 'Year'])
+           .groupby('District', as_index=False)
+           .tail(1)
+           .rename(columns={
+               'Access_Clean_Water_pct': 'Water_Access',
+               'Access_Sanitation_pct': 'Sanitation_Access',
+               'Distance_HealthFacility_km': 'Health_Facility_Dist_KM'
+           })
+    )
+    base = base.merge(env_latest[['District', 'Water_Access', 'Sanitation_Access', 'Health_Facility_Dist_KM']], on='District', how='left')
+
+    # 5) Attach Lat/Lon from existing static mapping (if present)
+    latlon_lookup = pd.DataFrame({
+        'District': [
+            # Eastern (7)
+            'Bugesera','Gatsibo','Kayonza','Kirehe','Ngoma','Nyagatare','Rwamagana',
+            # Kigali (3)
+            'Gasabo','Kicukiro','Nyarugenge',
+            # Northern (5)
+            'Burera','Gakenke','Gicumbi','Musanze','Rulindo',
+            # Southern (8)
+            'Gisagara','Huye','Kamonyi','Muhanga','Nyamagabe','Nyanza','Nyaruguru','Ruhango',
+            # Western (7)
+            'Karongi','Ngororero','Nyabihu','Nyamasheke','Rubavu','Rusizi','Rutsiro'
+        ],
+        'Lat': [
+            # Eastern
+            -2.20, -1.52, -1.86, -2.28, -2.15, -1.30, -1.98,
+            # Kigali
+            -1.90, -1.99, -1.94,
+            # Northern
+            -1.45, -1.69, -1.58, -1.50, -1.65,
+            # Southern
+            -2.53, -2.60, -2.08, -2.07, -2.47, -2.35, -2.62, -2.23,
+            # Western
+            -2.19, -1.95, -1.63, -2.35, -1.67, -2.52, -1.97
+        ],
+        'Lon': [
+            # Eastern
+            30.24, 30.42, 30.62, 30.70, 30.52, 30.32, 30.43,
+            # Kigali
+            30.12, 30.13, 30.06,
+            # Northern
+            29.85, 29.78, 30.08, 29.63, 30.07,
+            # Southern
+            29.85, 29.73, 29.78, 29.75, 29.58, 29.75, 29.46, 29.78,
+            # Western
+            29.36, 29.58, 29.55, 29.15, 29.37, 28.90, 29.27
+        ]
     })
-    
-    trend_data = pd.DataFrame({
-        'Year': [2015, 2017, 2019, 2021, 2023],
-        'Stunting': [44.3, 42.1, 40.5, 39.2, 38.2],
-        'Wasting': [3.5, 3.0, 2.8, 2.6, 2.4],
-        'Anemia': [38.2, 37.5, 37.1, 36.8, 36.5],
-        'Food_Insecurity': [28.5, 26.2, 24.8, 23.1, 21.8],
-        'Dietary_Diversity': [5.2, 5.6, 6.1, 6.5, 6.8]
-    })
+    district_data = base.merge(latlon_lookup, on='District', how='left')
+
+    # Build national trend series from datasets (averages per year)
+    nut_trend = nut.rename(columns={
+        'Stunting %': 'Stunting',
+        'Wasting %': 'Wasting',
+        'Anemia %': 'Anemia'
+    }).groupby('Year', as_index=False)[['Stunting', 'Wasting', 'Anemia']].mean()
+    ag_trend = ag.groupby('Year', as_index=False)[['Dietary_Diversity_Score', 'Food_Insecurity_pct']].mean() \
+                .rename(columns={'Dietary_Diversity_Score': 'Dietary_Diversity', 'Food_Insecurity_pct': 'Food_Insecurity'})
+    trend_data = pd.merge(nut_trend, ag_trend, on='Year', how='outer').sort_values('Year')
     
     return district_data, trend_data
 
@@ -308,44 +372,90 @@ if page == "🏠 Overview":
         st.markdown('<div class="section-card">', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Geographic Distribution - Malnutrition Hotspots</div>', unsafe_allow_html=True)
         
-        fig_map = px.scatter_geo(
-            district_df,
-            lat='Lat',
-            lon='Lon',
-            color='Stunting',
-            size='Stunting',
-            hover_name='District',
-            hover_data={
-                'Stunting': ':.1f%',
-                'Wasting': ':.1f%',
-                'Anemia': ':.1f%',
-                'Population_U5': ':,',
-                'Lat': False,
-                'Lon': False
-            },
-            color_continuous_scale=[[0, '#d5f4e6'], [0.5, '#52c41a'], [0.7, '#faad14'], [1, '#ff4d4f']],
-            height=450
-        )
-        
-        fig_map.update_geos(
-            center=dict(lat=-2.0, lon=29.8),
-            projection_scale=50,
-            visible=False,
-            bgcolor='rgba(0,0,0,0)'
-        )
-        
-        fig_map.update_layout(
-            margin=dict(l=0, r=0, t=0, b=0),
-            paper_bgcolor='rgba(0,0,0,0)',
-            plot_bgcolor='rgba(0,0,0,0)',
-            coloraxis_colorbar=dict(
-                title="Stunting %",
-                thickness=15,
-                len=0.6
+        # Try a district-level choropleth using a local GeoJSON; fallback to scatter if unavailable
+        choropleth_rendered = False
+        for geojson_path in ['rwanda_districts.geojson', 'rwanda_districts_30.geojson']:
+            if choropleth_rendered:
+                break
+            try:
+                with open(geojson_path, 'r', encoding='utf-8') as f:
+                    rwanda_geo = json.load(f)
+                # Try several common district name property keys
+                candidate_keys = [
+                    'properties.District','properties.district','properties.DISTRICT',
+                    'properties.NAME_2','properties.NAME_1','properties.name','properties.NOM'
+                ]
+                for featureidkey in candidate_keys:
+                    try:
+                        fig_map = px.choropleth(
+                            district_df,
+                            geojson=rwanda_geo,
+                            locations='District',
+                            featureidkey=featureidkey,
+                            color='Stunting',
+                            color_continuous_scale=[[0, '#d5f4e6'], [0.5, '#52c41a'], [0.7, '#faad14'], [1, '#ff4d4f']],
+                            hover_name='District',
+                            hover_data={
+                                'Stunting': ':.1f%',
+                                'Wasting': ':.1f%',
+                                'Anemia': ':.1f%'
+                            },
+                            height=500
+                        )
+                        fig_map.update_geos(fitbounds="locations", visible=False)
+                        fig_map.update_layout(
+                            margin=dict(l=0, r=0, t=0, b=0),
+                            paper_bgcolor='rgba(0,0,0,0)',
+                            plot_bgcolor='rgba(0,0,0,0)',
+                            coloraxis_colorbar=dict(title="Stunting %")
+                        )
+                        st.plotly_chart(fig_map, use_container_width=True)
+                        choropleth_rendered = True
+                        break
+                    except Exception:
+                        continue
+            except Exception:
+                continue
+
+        if not choropleth_rendered:
+            fig_map = px.scatter_geo(
+                district_df,
+                lat='Lat',
+                lon='Lon',
+                color='Stunting',
+                size='Stunting',
+                hover_name='District',
+                hover_data={
+                    'Stunting': ':.1f%',
+                    'Wasting': ':.1f%',
+                    'Anemia': ':.1f%',
+                    'Lat': False,
+                    'Lon': False
+                },
+                color_continuous_scale=[[0, '#d5f4e6'], [0.5, '#52c41a'], [0.7, '#faad14'], [1, '#ff4d4f']],
+                scope='africa',
+                height=450
             )
-        )
-        
-        st.plotly_chart(fig_map, use_container_width=True)
+            fig_map.update_geos(
+                center=dict(lat=-1.95, lon=29.9),
+                projection_scale=50,
+                visible=True,
+                showland=True,
+                landcolor='#f5f5f5',
+                showcountries=True,
+                countrycolor='#a0a0a0',
+                showsubunits=True,
+                subunitcolor='#c0c0c0',
+                bgcolor='rgba(0,0,0,0)',
+                fitbounds='locations'
+            )
+            fig_map.update_layout(
+                margin=dict(l=0, r=0, t=0, b=0),
+                paper_bgcolor='rgba(0,0,0,0)',
+                plot_bgcolor='rgba(0,0,0,0)',
+                coloraxis_colorbar=dict(title="Stunting %")
+            )
+            st.plotly_chart(fig_map, use_container_width=True)
         st.markdown('</div>', unsafe_allow_html=True)
 
     with col_sidebar:
@@ -563,16 +673,16 @@ elif page == "📊 Demographics":
         col1, col2 = st.columns(2)
         
         with col1:
-            fig7 = px.bar(filtered_df, x='District', y='Population_U5',
-                         title='Population Under 5 Years',
-                         color='Population_U5',
+            fig7 = px.bar(filtered_df, x='District', y='Avg_Income_USD',
+                         title='Average Household Income (USD)',
+                         color='Avg_Income_USD',
                          color_continuous_scale='Purples')
             fig7.update_layout(height=350)
             st.plotly_chart(fig7, use_container_width=True)
         
         with col2:
-            fig8 = px.scatter(filtered_df, x='Population_U5', y='Stunting',
-                             text='District', title='Population U5 vs Stunting Rate',
+            fig8 = px.scatter(filtered_df, x='Poverty_Rate', y='Stunting',
+                             text='District', title='Poverty Rate vs Stunting Rate',
                              size='Stunting', color='Stunting')
             fig8.update_layout(height=350)
             st.plotly_chart(fig8, use_container_width=True)
@@ -588,7 +698,7 @@ elif page == "💰 Socioeconomic":
     with col1:
         fig_poverty = px.scatter(district_df, x='Poverty_Rate', y='Stunting',
                                 text='District', title='Poverty Rate vs Stunting',
-                                size='Population_U5', color='Stunting',
+                                size='Stunting', color='Stunting',
                                 color_continuous_scale='RdYlGn_r')
         fig_poverty.update_traces(textposition='top center')
         fig_poverty.update_layout(height=400)
@@ -652,14 +762,14 @@ elif page == "🌾 Agriculture":
     with col3:
         fig_scatter1 = px.scatter(district_df, x='Food_Insecurity', y='Stunting',
                                  text='District', title='Food Insecurity vs Stunting',
-                                 size='Population_U5', color='Dietary_Diversity')
+                                 size='Stunting', color='Dietary_Diversity')
         fig_scatter1.update_layout(height=350)
         st.plotly_chart(fig_scatter1, use_container_width=True)
     
     with col4:
         fig_scatter2 = px.scatter(district_df, x='Dietary_Diversity', y='Anemia',
                                  text='District', title='Dietary Diversity vs Anemia',
-                                 size='Population_U5', color='Stunting')
+                                 size='Stunting', color='Stunting')
         fig_scatter2.update_layout(height=350)
         st.plotly_chart(fig_scatter2, use_container_width=True)
     
@@ -717,7 +827,7 @@ elif page == "🌍 Environment":
     with col4:
         fig_wash = px.scatter(district_df, x='Water_Access', y='Sanitation_Access',
                              text='District', title='WASH Access Comparison',
-                             size='Population_U5', color='Stunting')
+                             size='Stunting', color='Stunting')
         fig_wash.update_layout(height=350)
         st.plotly_chart(fig_wash, use_container_width=True)
     
@@ -732,14 +842,14 @@ elif page == "🌍 Environment":
     with col1:
         fig_water_impact = px.scatter(district_df, x='Water_Access', y='Stunting',
                                      text='District', title='Water Access vs Stunting Rate',
-                                     trendline='ols', size='Population_U5')
+                                     trendline='ols', size='Stunting')
         fig_water_impact.update_layout(height=350)
         st.plotly_chart(fig_water_impact, use_container_width=True)
     
     with col2:
         fig_health_impact = px.scatter(district_df, x='Health_Facility_Dist_KM', y='Stunting',
                                       text='District', title='Distance to Health Facility vs Stunting',
-                                      trendline='ols', size='Population_U5')
+                                      trendline='ols', size='Stunting')
         fig_health_impact.update_layout(height=350)
         st.plotly_chart(fig_health_impact, use_container_width=True)
     
@@ -798,11 +908,11 @@ elif page == "📈 Analytics":
         st.markdown('<div class="section-card">', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Intervention Priority Matrix</div>', unsafe_allow_html=True)
         
-        fig_matrix = px.scatter(district_df, x='Risk_Score', y='Population_U5',
-                               text='District', title='Risk vs Population Under 5',
+        fig_matrix = px.scatter(district_df, x='Risk_Score', y='Poverty_Rate',
+                               text='District', title='Risk vs Poverty Rate',
                                size='Stunting', color='Poverty_Rate',
                                color_continuous_scale='Reds')
-        fig_matrix.add_hline(y=district_df['Population_U5'].median(), 
+        fig_matrix.add_hline(y=district_df['Poverty_Rate'].median(), 
                             line_dash="dash", line_color="gray")
         fig_matrix.add_vline(x=district_df['Risk_Score'].median(), 
                             line_dash="dash", line_color="gray")
