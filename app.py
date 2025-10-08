@@ -4,7 +4,6 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import numpy as np
-import json
 
 # Page configuration
 st.set_page_config(
@@ -14,98 +13,118 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# Custom CSS matching the European template
 st.markdown("""
 <style>
     /* Main background */
     .main {
-        background: linear-gradient(135deg, #f5f7fa 0%, #f9fafb 100%);
+        background: linear-gradient(135deg, #f0f4f8 0%, #f7f9fc 100%);
     }
     
     /* Sidebar styling */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #34495e 0%, #2c3e50 100%);
-        transition: width 0.3s ease;
+        background: linear-gradient(180deg, #314C5B 0%, #314C5B 100%); /* user requested #314C5B */
     }
     
     [data-testid="stSidebar"] .css-1d391kg {
-        padding-top: 1rem;
+        padding-top: 2rem;
     }
     
     /* Header styling */
     .dashboard-header {
         background: white;
-        padding: 20px 30px;
-        border-radius: 12px;
-        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
-        margin-bottom: 25px;
-        border-top: 3px solid #3498db;
+        padding: 25px 35px;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        border-bottom: 3px solid #3498db;
     }
     
     /* Metric cards */
     .metric-card {
         background: white;
-        padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        border-left: 4px solid #3498db;
         height: 100%;
-        transition: transform 0.2s, box-shadow 0.2s;
+        transition: transform 0.2s;
     }
     
     .metric-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
     }
     
     .metric-value {
-        font-size: 2.2rem;
+        font-size: 2.8rem;
         font-weight: 700;
         color: #2c3e50;
-        margin: 8px 0;
-        line-height: 1;
+        margin: 10px 0;
     }
     
     .metric-label {
-        font-size: 0.75rem;
+        font-size: 0.85rem;
         color: #7f8c8d;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.8px;
         font-weight: 600;
+    }
+    
+    .metric-change {
+        font-size: 0.85rem;
+        padding: 5px 12px;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 8px;
+        font-weight: 600;
+    }
+    
+    .change-positive {
+        background: #d5f4e6;
+        color: #27ae60;
+    }
+    
+    .change-negative {
+        background: #fadbd8;
+        color: #e74c3c;
     }
     
     /* Section styling */
     .section-card {
         background: white;
-        padding: 25px;
+        padding: 30px;
         border-radius: 12px;
-        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
-        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        margin-bottom: 25px;
     }
     
     .section-title {
-        font-size: 1rem;
+        font-size: 1.15rem;
         font-weight: 700;
         color: #2c3e50;
-        margin-bottom: 20px;
-        padding-bottom: 10px;
+        margin-bottom: 25px;
+        padding-bottom: 12px;
         border-bottom: 2px solid #ecf0f1;
     }
     
     /* Progress bars */
     .progress-item {
-        margin-bottom: 18px;
+        margin-bottom: 20px;
     }
     
     .progress-label {
         display: flex;
         justify-content: space-between;
-        margin-bottom: 8px;
-        font-size: 0.85rem;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
         color: #34495e;
+        font-weight: 600;
     }
     
     .progress-bar-container {
         background: #ecf0f1;
-        height: 8px;
+        height: 10px;
         border-radius: 10px;
         overflow: hidden;
     }
@@ -119,22 +138,54 @@ st.markdown("""
     
     /* District cards */
     .district-card {
-        background: #f8fffe;
-        padding: 15px;
-        border-radius: 10px;
+        background: linear-gradient(135deg, #ebf5fb 0%, #d6eaf8 100%);
+        padding: 18px;
+        border-radius: 12px;
         margin-bottom: 12px;
+        border-left: 4px solid #3498db;
         transition: all 0.3s;
     }
     
     .district-card:hover {
-        transform: translateX(5px);
-        box-shadow: 0 2px 10px rgba(52, 152, 219, 0.15);
+        transform: translateX(8px);
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
     }
     
     .district-name {
         font-weight: 700;
         color: #2c3e50;
-        font-size: 0.95rem;
+        font-size: 1.05rem;
+    }
+    
+    /* Icon styling */
+    .metric-icon {
+        font-size: 2.5rem;
+        opacity: 0.15;
+    }
+    
+    /* Nav button styling */
+    .nav-button {
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 8px 0;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+        text-align: left;
+    }
+    
+    .nav-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateX(5px);
+    }
+    
+    .nav-button.active {
+        background: #3498db;
+        border-left: 4px solid white;
     }
     
     /* Hide streamlit branding */
@@ -147,121 +198,68 @@ st.markdown("""
 # Sample data
 @st.cache_data
 def load_data():
-    # Build district-level dataset entirely from CSVs (latest year per district)
-    # 1) Nutrition/health
-    nut = pd.read_csv('rwanda_nutrition_health_2005_2025.csv')
-    nut_latest = (
-        nut.sort_values(['District', 'Year'])
-           .groupby('District', as_index=False)
-           .tail(1)
-           .rename(columns={
-               'Stunting %': 'Stunting',
-               'Wasting %': 'Wasting',
-               'Underweight %': 'Underweight',
-               'Anemia %': 'Anemia',
-               'Vitamin A %': 'Vit_A_Coverage',
-               'Immunization %': 'Immunization'
-           })
-    )
-    base = nut_latest[['District', 'Province', 'Year', 'Stunting', 'Wasting', 'Underweight', 'Anemia', 'Vit_A_Coverage', 'Immunization']]
-
-    # 2) Poverty/household (full 30 districts)
-    pov = pd.read_csv('rwanda_poverty_household_2005_2025_full_30districts.csv')
-    pov_latest = (
-        pov.sort_values(['District', 'Year'])
-           .groupby('District', as_index=False)
-           .tail(1)
-           .rename(columns={
-               'Poverty headcount (%)': 'Poverty_Rate',
-               "Mother's education level (%)": 'Mother_Education_Secondary',
-               'Household income (RWF)': 'Household_Income_RWF'
-           })
-    )
-    # Approximate conversion RWF->USD to keep app axis label consistent
-    pov_latest['Avg_Income_USD'] = pov_latest['Household_Income_RWF'] / 1200.0
-    base = base.merge(pov_latest[['District', 'Poverty_Rate', 'Mother_Education_Secondary', 'Avg_Income_USD']], on='District', how='left')
-
-    # 3) Agriculture/food (diet diversity and food insecurity)
-    ag = pd.read_csv('rwanda_agriculture_food_2005_2025_full_30districts.csv')
-    ag_latest = (
-        ag.sort_values(['District', 'Year'])
-          .groupby('District', as_index=False)
-          .tail(1)
-          .rename(columns={
-              'Dietary_Diversity_Score': 'Dietary_Diversity',
-              'Food_Insecurity_pct': 'Food_Insecurity'
-          })
-    )
-    base = base.merge(ag_latest[['District', 'Dietary_Diversity', 'Food_Insecurity']], on='District', how='left')
-
-    # 4) Environment/access (water, sanitation, health distance)
-    env = pd.read_csv('rwanda_environment_access_2005_2025_full_30districts.csv')
-    env_latest = (
-        env.sort_values(['District', 'Year'])
-           .groupby('District', as_index=False)
-           .tail(1)
-           .rename(columns={
-               'Access_Clean_Water_pct': 'Water_Access',
-               'Access_Sanitation_pct': 'Sanitation_Access',
-               'Distance_HealthFacility_km': 'Health_Facility_Dist_KM'
-           })
-    )
-    base = base.merge(env_latest[['District', 'Water_Access', 'Sanitation_Access', 'Health_Facility_Dist_KM']], on='District', how='left')
-
-    # 5) Attach Lat/Lon from existing static mapping (if present)
-    latlon_lookup = pd.DataFrame({
-        'District': [
-            # Eastern (7)
-            'Bugesera','Gatsibo','Kayonza','Kirehe','Ngoma','Nyagatare','Rwamagana',
-            # Kigali (3)
-            'Gasabo','Kicukiro','Nyarugenge',
-            # Northern (5)
-            'Burera','Gakenke','Gicumbi','Musanze','Rulindo',
-            # Southern (8)
-            'Gisagara','Huye','Kamonyi','Muhanga','Nyamagabe','Nyanza','Nyaruguru','Ruhango',
-            # Western (7)
-            'Karongi','Ngororero','Nyabihu','Nyamasheke','Rubavu','Rusizi','Rutsiro'
-        ],
-        'Lat': [
-            # Eastern
-            -2.20, -1.52, -1.86, -2.28, -2.15, -1.30, -1.98,
-            # Kigali
-            -1.90, -1.99, -1.94,
-            # Northern
-            -1.45, -1.69, -1.58, -1.50, -1.65,
-            # Southern
-            -2.53, -2.60, -2.08, -2.07, -2.47, -2.35, -2.62, -2.23,
-            # Western
-            -2.19, -1.95, -1.63, -2.35, -1.67, -2.52, -1.97
-        ],
-        'Lon': [
-            # Eastern
-            30.24, 30.42, 30.62, 30.70, 30.52, 30.32, 30.43,
-            # Kigali
-            30.12, 30.13, 30.06,
-            # Northern
-            29.85, 29.78, 30.08, 29.63, 30.07,
-            # Southern
-            29.85, 29.73, 29.78, 29.75, 29.58, 29.75, 29.46, 29.78,
-            # Western
-            29.36, 29.58, 29.55, 29.15, 29.37, 28.90, 29.27
-        ]
+    district_data = pd.DataFrame({
+        'District': ['Nyamagabe', 'Nyaruguru', 'Gakenke', 'Ngororero', 'Nyamasheke', 
+                     'Muhanga', 'Kamonyi', 'Kigali', 'Musanze', 'Rubavu',
+                     'Bugesera', 'Gatsibo', 'Kayonza', 'Kirehe', 'Rwamagana'],
+        'Stunting': [45.2, 43.8, 42.1, 40.5, 39.8, 36.2, 35.8, 28.3, 32.1, 33.5,
+                     37.8, 39.2, 38.5, 41.2, 36.9],
+        'Wasting': [3.8, 3.2, 2.9, 2.5, 2.8, 2.1, 2.0, 1.5, 1.8, 2.2,
+                    2.6, 2.9, 2.7, 3.1, 2.4],
+        'Anemia': [42.1, 40.5, 38.9, 37.2, 36.8, 34.5, 33.9, 28.1, 30.5, 31.8,
+                   35.2, 37.8, 36.4, 39.1, 34.8],
+        'Underweight': [15.2, 14.8, 13.1, 12.5, 12.8, 10.1, 9.8, 7.3, 8.5, 9.2,
+                        11.8, 13.2, 12.5, 14.1, 10.9],
+        'Poverty_Rate': [56.3, 51.2, 48.7, 45.3, 44.1, 38.2, 36.8, 16.8, 28.3, 32.1,
+                         42.5, 46.8, 44.2, 49.5, 40.1],
+        'Water_Access': [68.5, 71.2, 74.8, 76.5, 73.2, 82.1, 83.5, 94.2, 88.5, 85.3,
+                         78.2, 75.5, 77.8, 72.3, 80.5],
+        'Sanitation_Access': [72.3, 75.1, 78.5, 80.2, 76.8, 85.5, 87.2, 96.5, 91.2, 88.7,
+                              82.1, 79.3, 81.5, 76.8, 84.2],
+        'Vit_A_Coverage': [82.5, 79.2, 85.8, 87.5, 84.2, 89.1, 91.5, 95.2, 93.5, 90.3,
+                          86.2, 83.5, 85.8, 81.3, 88.5],
+        'Immunization': [88.5, 85.2, 91.8, 92.5, 89.2, 94.1, 96.5, 98.2, 97.5, 95.3,
+                        92.2, 89.5, 91.8, 87.3, 94.5],
+        'Food_Insecurity': [28.5, 26.8, 24.2, 22.5, 23.8, 18.9, 17.2, 8.5, 12.3, 15.8,
+                           21.5, 23.8, 22.1, 25.9, 19.8],
+        'Dietary_Diversity': [4.2, 4.5, 5.1, 5.5, 5.2, 6.8, 7.1, 8.5, 7.5, 6.9,
+                             5.9, 5.2, 5.7, 4.8, 6.5],
+        'Mother_Education_Secondary': [35.2, 38.5, 42.3, 45.8, 41.2, 52.1, 55.8, 78.5, 62.3, 58.7,
+                                       48.5, 42.8, 46.5, 38.9, 51.2],
+        'Avg_Income_USD': [850, 920, 1050, 1180, 1020, 1450, 1520, 2850, 1850, 1680,
+                          1150, 1020, 1180, 920, 1380],
+        'Population_U5': [85200, 78500, 72300, 68500, 71200, 58300, 55800, 125000, 82500, 88300,
+                         69500, 75800, 71200, 79800, 62500],
+        'Health_Facility_Dist_KM': [8.5, 7.8, 6.2, 5.8, 7.2, 4.5, 4.2, 2.1, 3.5, 4.8,
+                                    6.8, 7.5, 6.9, 8.2, 5.5],
+        'Lat': [-2.45, -2.58, -1.68, -1.88, -2.32, -2.08, -2.02, -1.95, -1.50, -1.68,
+                -2.20, -1.52, -1.88, -2.12, -1.98],
+        'Lon': [29.51, 29.33, 29.77, 29.53, 29.12, 29.75, 29.91, 30.06, 29.63, 29.27,
+                30.15, 30.42, 30.52, 30.62, 30.43]
     })
-    district_data = base.merge(latlon_lookup, on='District', how='left')
-
-    # Build national trend series from datasets (averages per year)
-    nut_trend = nut.rename(columns={
-        'Stunting %': 'Stunting',
-        'Wasting %': 'Wasting',
-        'Anemia %': 'Anemia'
-    }).groupby('Year', as_index=False)[['Stunting', 'Wasting', 'Anemia']].mean()
-    ag_trend = ag.groupby('Year', as_index=False)[['Dietary_Diversity_Score', 'Food_Insecurity_pct']].mean() \
-                .rename(columns={'Dietary_Diversity_Score': 'Dietary_Diversity', 'Food_Insecurity_pct': 'Food_Insecurity'})
-    trend_data = pd.merge(nut_trend, ag_trend, on='Year', how='outer').sort_values('Year')
+    
+    trend_data = pd.DataFrame({
+        'Year': [2015, 2017, 2019, 2021, 2023],
+        'Stunting': [44.3, 42.1, 40.5, 39.2, 38.2],
+        'Wasting': [3.5, 3.0, 2.8, 2.6, 2.4],
+        'Anemia': [38.2, 37.5, 37.1, 36.8, 36.5],
+        'Food_Insecurity': [28.5, 26.2, 24.8, 23.1, 21.8],
+        'Dietary_Diversity': [5.2, 5.6, 6.1, 6.5, 6.8]
+    })
     
     return district_data, trend_data
 
 district_df, trend_df = load_data()
+
+# Ensure sidebar_page exists in session state so the sidebar radio has a default
+if 'sidebar_page' not in st.session_state:
+    st.session_state['sidebar_page'] = "🏠 Overview"
+# Remove any leftover top_nav key (from previous iterations) to avoid empty-label warnings
+if 'top_nav' in st.session_state:
+    try:
+        del st.session_state['top_nav']
+    except Exception:
+        pass
 
 # Sidebar Navigation
 with st.sidebar:
@@ -276,10 +274,47 @@ with st.sidebar:
     
     st.markdown("<hr style='border: 1px solid rgba(255,255,255,0.1); margin: 20px 0;'>", unsafe_allow_html=True)
     
-    page = st.radio(
-        "Navigation",
-        ["🏠 Overview", "📊 Demographics", "💰 Socioeconomic", "🌾 Agriculture", "🌍 Environment", "📈 Analytics"],
-        label_visibility="collapsed"
+    # Replace radio navigation with clickable icon links (buttons) so each looks like a nav link
+    # We'll render a vertical list of buttons; when clicked they set the session_state['sidebar_page']
+    nav_items = [
+        ("🏠 Overview", "Overview"),
+        ("📊 Demographics", "Demographics"),
+        ("💰 Socioeconomic", "Socioeconomic"),
+        ("🌾 Agriculture", "Agriculture"),
+        ("🌍 Environment", "Environment"),
+        ("📈 Analytics", "Analytics")
+    ]
+
+    # current page (fallback to existing session value)
+    current = st.session_state.get('sidebar_page', "🏠 Overview")
+
+    for emoji_label, plain_label in nav_items:
+        label = f"{emoji_label}  {plain_label}"
+        # Use button; when clicked, update the session state and rerun
+        if st.button(label, key=f"nav_{plain_label}"):
+            st.session_state['sidebar_page'] = emoji_label
+            # Immediately set current so subsequent buttons render correctly in this run
+            current = emoji_label
+
+    # visually separate nav and controls
+    st.markdown("<hr style='border: 1px solid rgba(255,255,255,0.1); margin: 14px 0;'>", unsafe_allow_html=True)
+    # Add indicator selector so users can click/select which metric to view on the map
+    st.markdown("<br>", unsafe_allow_html=True)
+    indicator = st.selectbox(
+        "Select indicator to view on map",
+        options=[
+            'Stunting', 'Wasting', 'Anemia', 'Underweight', 'Poverty_Rate',
+            'Water_Access', 'Sanitation_Access', 'Vit_A_Coverage', 'Immunization',
+            'Food_Insecurity', 'Dietary_Diversity'
+        ],
+        index=0
+    )
+
+    # Allow user to highlight a district (makes it clickable/quick to focus)
+    highlight_district = st.selectbox(
+        "Highlight district (optional)",
+        options=['None'] + district_df['District'].tolist(),
+        index=0
     )
     
     st.markdown("<hr style='border: 1px solid rgba(255,255,255,0.1); margin: 20px 0;'>", unsafe_allow_html=True)
@@ -292,52 +327,61 @@ with st.sidebar:
         </p>
     </div>
     """, unsafe_allow_html=True)
+    
+    st.markdown("<br><br>", unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div style="position: fixed; bottom: 20px; color: rgba(255,255,255,0.5); font-size: 0.75rem;">
+        <p>ℹ️ About</p>
+        <p>🔍 Search</p>
+        <p>⚙️ Settings</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+# central page variable: read from the sidebar radio so navigation happens on the left
+page = st.session_state.get('sidebar_page', "🏠 Overview")
 
 # Header
 st.markdown("""
 <div class="dashboard-header">
-    <h1 style="color: #2c3e50; margin: 0; font-size: 1.7rem; display: flex; align-items: center; gap: 12px;">
-        <span style="font-size: 2rem;">📊</span>
+    <h1 style="color: #2c3e50; margin: 0; font-size: 1.9rem; display: flex; align-items: center; gap: 15px;">
+        <span style="font-size: 2.5rem;">📊</span>
         Rwanda at a Glance 
-        <span style="color: #7f8c8d; font-size: 1rem; font-weight: 400; margin-left: 8px;">- Where Rwanda Stands Today</span>
+        <span style="color: #7f8c8d; font-size: 1.1rem; font-weight: 400; margin-left: 10px;">- Where Rwanda Stands Today</span>
     </h1>
 </div>
 """, unsafe_allow_html=True)
 
 if page == "🏠 Overview":
-    # Key Metrics Cards - Updated Design
-    col1, col2, col3, col4, col5 = st.columns(5)
+    # Key Metrics Cards
+    col1, col2, col3, col4 = st.columns(4)
 
     metrics = [
-        {"label": "Stunting Rate Avg", "value": "38.2%", "change": "▼ -6.1%", "compare": "2023 vs 2015", "icon": "📊", "icon_bg": "#3498db"},
-        {"label": "Dietary Diversity", "value": "6.8/10", "change": "▲ +1.6", "compare": "2023 vs 2015", "icon": "🍎", "icon_bg": "#27ae60"},
-        {"label": "Anemia Prevalence", "value": "36.5%", "change": "▼ -1.7%", "compare": "2023 vs 2015", "icon": "💊", "icon_bg": "#9b59b6"},
-        {"label": "Anemia Prevalence", "value": "36.5%", "change": "▼ -1.7%", "compare": "2023", "icon": "💊", "icon_bg": "#e67e22"},
-        {"label": "Total Population U5", "value": "1.18M", "change": "▲ +2.3%", "compare": "2023 vs 2015", "icon": "👶", "icon_bg": "#f39c12"}
+        {"label": "Stunting Rate Avg", "value": "38.2%", "change": "▼ -6.1%", "compare": "△ 2023 vs 2015", "icon": "📊", "negative": False},
+        {"label": "Dietary Diversity", "value": "6.8/10", "change": "▲ +1.6", "compare": "△ 2023 vs 2015", "icon": "🍎", "negative": False},
+        {"label": "Anemia Prevalence", "value": "36.5%", "change": "▼ -1.7%", "compare": "△ 2023 vs 2015", "icon": "💊", "negative": False},
+        {"label": "Total Population U5", "value": "1.18M", "change": "▲ +2.3%", "compare": "△ 2023 vs 2015", "icon": "👶", "negative": False}
     ]
 
-    for col, metric in zip([col1, col2, col3, col4, col5], metrics):
+    for col, metric in zip([col1, col2, col3, col4], metrics):
         with col:
+            change_class = "change-positive" if not metric["negative"] else "change-negative"
             st.markdown(f"""
-            <div class="metric-card" style="border-top: 3px solid {metric['icon_bg']};">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <div style="background: {metric['icon_bg']}; width: 42px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
-                        {metric["icon"]}
-                    </div>
-                    <div class="metric-label" style="margin: 0; font-size: 0.7rem; line-height: 1.3;">{metric["label"]}</div>
+            <div class="metric-card">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div class="metric-label">{metric["label"]}</div>
+                    <div class="metric-icon">{metric["icon"]}</div>
                 </div>
                 <div class="metric-value">{metric["value"]}</div>
-                <div style="display: flex; align-items: center; gap: 6px; margin-top: 8px;">
-                    <span style="background: #d5f4e6; color: #27ae60; padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 600;">{metric["change"]}</span>
-                    <span style="color: #95a5a6; font-size: 0.65rem;">{metric["compare"]}</span>
-                </div>
+                <div class="metric-change {change_class}">{metric["change"]}</div>
+                <div style="color: #95a5a6; font-size: 0.75rem; margin-top: 8px;">{metric["compare"]}</div>
             </div>
             """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     # Main content area
-    col_main, col_sidebar = st.columns([2, 1])
+    col_main, col_sidebar = st.columns([2.5, 1])
 
     with col_main:
         st.markdown('<div class="section-card">', unsafe_allow_html=True)
@@ -356,13 +400,13 @@ if page == "🏠 Overview":
             st.markdown(f"""
             <div class="progress-item">
                 <div class="progress-label">
-                    <span style="font-weight: 600; color: #2c3e50;">{intervention['name']}</span>
+                    <span><strong>{intervention['name']}</strong></span>
                     <span style="color: #3498db; font-weight: 700;">{intervention['value']}%</span>
                 </div>
                 <div class="progress-bar-container">
                     <div class="progress-bar-fill" style="width: {intervention['value']}%"></div>
                 </div>
-                <div style="color: #27ae60; font-size: 0.7rem; margin-top: 4px; font-weight: 600;">▲ {intervention['change']}% improvement</div>
+                <div style="color: #27ae60; font-size: 0.75rem; margin-top: 6px; font-weight: 600;">▲ {intervention['change']}% improvement</div>
             </div>
             """, unsafe_allow_html=True)
         
@@ -372,90 +416,69 @@ if page == "🏠 Overview":
         st.markdown('<div class="section-card">', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Geographic Distribution - Malnutrition Hotspots</div>', unsafe_allow_html=True)
         
-        # Try a district-level choropleth using a local GeoJSON; fallback to scatter if unavailable
-        choropleth_rendered = False
-        for geojson_path in ['rwanda_districts.geojson', 'rwanda_districts_30.geojson']:
-            if choropleth_rendered:
-                break
-            try:
-                with open(geojson_path, 'r', encoding='utf-8') as f:
-                    rwanda_geo = json.load(f)
-                # Try several common district name property keys
-                candidate_keys = [
-                    'properties.District','properties.district','properties.DISTRICT',
-                    'properties.NAME_2','properties.NAME_1','properties.name','properties.NOM'
-                ]
-                for featureidkey in candidate_keys:
-                    try:
-                        fig_map = px.choropleth(
-                            district_df,
-                            geojson=rwanda_geo,
-                            locations='District',
-                            featureidkey=featureidkey,
-                            color='Stunting',
-                            color_continuous_scale=[[0, '#d5f4e6'], [0.5, '#52c41a'], [0.7, '#faad14'], [1, '#ff4d4f']],
-                            hover_name='District',
-                            hover_data={
-                                'Stunting': ':.1f%',
-                                'Wasting': ':.1f%',
-                                'Anemia': ':.1f%'
-                            },
-                            height=500
-                        )
-                        fig_map.update_geos(fitbounds="locations", visible=False)
-                        fig_map.update_layout(
-                            margin=dict(l=0, r=0, t=0, b=0),
-                            paper_bgcolor='rgba(0,0,0,0)',
-                            plot_bgcolor='rgba(0,0,0,0)',
-                            coloraxis_colorbar=dict(title="Stunting %")
-                        )
-                        st.plotly_chart(fig_map, use_container_width=True)
-                        choropleth_rendered = True
-                        break
-                    except Exception:
-                        continue
-            except Exception:
-                continue
+        # Use the indicator selected in the sidebar for coloring and sizing
+        color_col = indicator if indicator in district_df.columns else 'Stunting'
+        size_col = indicator if indicator in district_df.select_dtypes(include=[np.number]).columns else 'Stunting'
 
-        if not choropleth_rendered:
-            fig_map = px.scatter_geo(
-                district_df,
-                lat='Lat',
-                lon='Lon',
-                color='Stunting',
-                size='Stunting',
-                hover_name='District',
-                hover_data={
-                    'Stunting': ':.1f%',
-                    'Wasting': ':.1f%',
-                    'Anemia': ':.1f%',
-                    'Lat': False,
-                    'Lon': False
-                },
-                color_continuous_scale=[[0, '#d5f4e6'], [0.5, '#52c41a'], [0.7, '#faad14'], [1, '#ff4d4f']],
-                scope='africa',
-                height=450
+        # Prepare hover data formatting
+        hover_data = {
+            'Stunting': ':.1f',
+            'Wasting': ':.1f',
+            'Anemia': ':.1f',
+            'Population_U5': ':,',
+            'Lat': False,
+            'Lon': False
+        }
+
+        fig_map = px.scatter_geo(
+            district_df,
+            lat='Lat',
+            lon='Lon',
+            color=color_col,
+            size=size_col,
+            hover_name='District',
+            hover_data=hover_data,
+            color_continuous_scale=[[0, '#d5f4e6'], [0.5, '#52c41a'], [0.7, '#faad14'], [1, '#ff4d4f']],
+            height=450
+        )
+
+        # If user selected a district to highlight, adjust marker appearance
+        if highlight_district and highlight_district != 'None':
+            # increase size and change marker symbol/color for the highlighted district
+            sel_idx = district_df.index[district_df['District'] == highlight_district].tolist()
+            if sel_idx:
+                idx = sel_idx[0]
+                # create a copy of coordinates and sizes to overlay highlighted marker
+                highlight_row = district_df.loc[[idx]]
+                fig_map.add_trace(go.Scattergeo(
+                    lat=highlight_row['Lat'],
+                    lon=highlight_row['Lon'],
+                    text=highlight_row['District'],
+                    mode='markers+text',
+                    marker=dict(size=20, color='#ff4d4f', line=dict(width=2, color='white')),
+                    showlegend=False,
+                    hoverinfo='text'
+                ))
+        
+        fig_map.update_geos(
+            center=dict(lat=-2.0, lon=29.8),
+            projection_scale=50,
+            visible=False,
+            bgcolor='rgba(0,0,0,0)'
+        )
+        
+        fig_map.update_layout(
+            margin=dict(l=0, r=0, t=0, b=0),
+            paper_bgcolor='rgba(0,0,0,0)',
+            plot_bgcolor='rgba(0,0,0,0)',
+            coloraxis_colorbar=dict(
+                title="Stunting %",
+                thickness=18,
+                len=0.7
             )
-            fig_map.update_geos(
-                center=dict(lat=-1.95, lon=29.9),
-                projection_scale=50,
-                visible=True,
-                showland=True,
-                landcolor='#f5f5f5',
-                showcountries=True,
-                countrycolor='#a0a0a0',
-                showsubunits=True,
-                subunitcolor='#c0c0c0',
-                bgcolor='rgba(0,0,0,0)',
-                fitbounds='locations'
-            )
-            fig_map.update_layout(
-                margin=dict(l=0, r=0, t=0, b=0),
-                paper_bgcolor='rgba(0,0,0,0)',
-                plot_bgcolor='rgba(0,0,0,0)',
-                coloraxis_colorbar=dict(title="Stunting %")
-            )
-            st.plotly_chart(fig_map, use_container_width=True)
+        )
+        
+        st.plotly_chart(fig_map, use_container_width=True)
         st.markdown('</div>', unsafe_allow_html=True)
 
     with col_sidebar:
@@ -463,27 +486,25 @@ if page == "🏠 Overview":
         st.markdown('<div class="section-card">', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Outstanding Districts</div>', unsafe_allow_html=True)
         
-        top_districts = district_df.nsmallest(2, 'Stunting')[['District', 'Stunting']]
+        top_districts = district_df.nsmallest(3, 'Stunting')[['District', 'Stunting']]
         
+        flags = ["🟢", "🔵", "🟡"]
         for idx, (_, row) in enumerate(top_districts.iterrows()):
             performance = 100 - row['Stunting']
-            icon_color = "#27ae60" if idx == 0 else "#3498db"
             st.markdown(f"""
-            <div class="district-card" style="border-left: 3px solid {icon_color};">
+            <div class="district-card">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="flex: 1;">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
-                            <div style="background: {icon_color}; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: white; font-weight: bold;">
-                                {idx + 1}
-                            </div>
-                            <div class="district-name">{row['District']}</div>
-                        </div>
-                        <div style="font-size: 1.5rem; font-weight: 700; color: {icon_color}; margin-top: 8px;">{row['Stunting']:.1f}%</div>
-                        <div style="font-size: 0.7rem; color: #7f8c8d; margin-top: 2px;">stunting rate</div>
+                    <div>
+                        <div style="font-size: 1.8rem; margin-bottom: 5px;">{flags[idx]}</div>
+                        <div class="district-name">{row['District']}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 1.6rem; font-weight: 700; color: #3498db;">{row['Stunting']:.1f}%</div>
+                        <div style="font-size: 0.75rem; color: #7f8c8d;">stunting</div>
                     </div>
                 </div>
-                <div style="width: 100%; background: #ecf0f1; height: 5px; border-radius: 3px; margin-top: 10px;">
-                    <div style="width: {performance}%; background: {icon_color}; height: 100%; border-radius: 3px;"></div>
+                <div style="width: 100%; background: #ecf0f1; height: 6px; border-radius: 3px; margin-top: 12px;">
+                    <div style="width: {performance}%; background: linear-gradient(90deg, #27ae60 0%, #229954 100%); height: 100%; border-radius: 3px;"></div>
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -491,22 +512,17 @@ if page == "🏠 Overview":
         st.markdown('</div>', unsafe_allow_html=True)
         
         # Risk Districts
-        st.markdown('<div class="section-card" style="background: #fff5f5; border-left: 3px solid #e74c3c;">', unsafe_allow_html=True)
-        st.markdown('<div class="section-title" style="color: #e74c3c;"><span style="margin-right: 8px;">⚠️</span>High Risk Districts</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-card" style="background: #fff5f5;">', unsafe_allow_html=True)
+        st.markdown('<div class="section-title" style="color: #e74c3c;">⚠️ High Risk Districts</div>', unsafe_allow_html=True)
         
-        risk_districts = district_df.nlargest(1, 'Stunting')[['District', 'Stunting']]
+        risk_districts = district_df.nlargest(3, 'Stunting')[['District', 'Stunting']]
         
         for idx, (_, row) in enumerate(risk_districts.iterrows()):
             st.markdown(f"""
-            <div style="background: #fadbd8; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #e74c3c;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <strong style="color: #c0392b; font-size: 0.9rem;">{row['District']}</strong>
-                        <div style="font-size: 0.7rem; color: #7f8c8d; margin-top: 2px;">High malnutrition</div>
-                    </div>
-                    <div style="text-align: right;">
-                        <span style="color: #e74c3c; font-weight: 700; font-size: 1.3rem;">{row['Stunting']:.1f}%</span>
-                    </div>
+            <div style="background: #fadbd8; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #e74c3c;">
+                <div style="display: flex; justify-content: space-between;">
+                    <strong style="color: #c0392b;">{row['District']}</strong>
+                    <span style="color: #e74c3c; font-weight: 700;">{row['Stunting']:.1f}%</span>
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -524,19 +540,19 @@ if page == "🏠 Overview":
         y=trend_df['Stunting'],
         mode='lines+markers',
         name='Stunting',
-        line=dict(color='#3498db', width=3),
-        marker=dict(size=10, color='#3498db', line=dict(color='white', width=2)),
+        line=dict(color='#3498db', width=4),
+        marker=dict(size=12, color='#3498db', line=dict(color='white', width=2)),
         fill='tonexty',
-        fillcolor='rgba(52, 152, 219, 0.08)'
+        fillcolor='rgba(52, 152, 219, 0.1)'
     ))
 
     fig_trend.update_layout(
         xaxis_title="",
         yaxis_title="Percentage (%)",
         yaxis_range=[30, 50],
-        plot_bgcolor='rgba(236, 240, 241, 0.2)',
+        plot_bgcolor='rgba(236, 240, 241, 0.3)',
         paper_bgcolor='rgba(0,0,0,0)',
-        height=320,
+        height=350,
         showlegend=False,
         xaxis=dict(
             showgrid=False,
@@ -558,8 +574,8 @@ if page == "🏠 Overview":
         showarrow=True,
         arrowhead=2,
         bgcolor="#e74c3c",
-        font=dict(color="white", size=10),
-        borderpad=5
+        font=dict(color="white", size=11),
+        borderpad=6
     )
     
     fig_trend.add_annotation(
@@ -568,8 +584,8 @@ if page == "🏠 Overview":
         showarrow=True,
         arrowhead=2,
         bgcolor="#27ae60",
-        font=dict(color="white", size=10),
-        borderpad=5
+        font=dict(color="white", size=11),
+        borderpad=6
     )
 
     st.plotly_chart(fig_trend, use_container_width=True)
@@ -577,14 +593,12 @@ if page == "🏠 Overview":
 
     # Context box
     st.markdown("""
-    <div class="section-card" style="background: linear-gradient(135deg, #e8f4f8 0%, #d4e9f2 100%); border-left: 4px solid #3498db;">
-        <div style="display: flex; gap: 20px; align-items: flex-start;">
-            <div style="background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                <div style="font-size: 3.5rem;">🇷🇼</div>
-            </div>
-            <div style="flex: 1;">
-                <h3 style="color: #2c3e50; margin: 0 0 12px 0; font-size: 1.1rem; font-weight: 700;">Regional Context</h3>
-                <p style="color: #34495e; font-size: 0.88rem; line-height: 1.8; margin: 0;">
+    <div class="section-card" style="background: linear-gradient(135deg, #ebf5fb 0%, #d6eaf8 100%); border-left: 4px solid #3498db;">
+        <div style="display: flex; gap: 25px; align-items: center;">
+            <div style="font-size: 4rem;">🇷🇼</div>
+            <div>
+                <h3 style="color: #2c3e50; margin: 0 0 10px 0;">Regional Context</h3>
+                <p style="color: #34495e; font-size: 0.95rem; line-height: 1.7; margin: 0;">
                     <strong>Southern Rwanda</strong> leads in malnutrition prevalence with an average rate of <strong>42%</strong>, 
                     which is 7 percentage points higher than Northern Rwanda (35%). Within Southern Rwanda, 
                     <strong>Nyamagabe, Nyaruguru, and Huye</strong> are the most affected districts with rates between 40-45%. 
@@ -673,16 +687,16 @@ elif page == "📊 Demographics":
         col1, col2 = st.columns(2)
         
         with col1:
-            fig7 = px.bar(filtered_df, x='District', y='Avg_Income_USD',
-                         title='Average Household Income (USD)',
-                         color='Avg_Income_USD',
+            fig7 = px.bar(filtered_df, x='District', y='Population_U5',
+                         title='Population Under 5 Years',
+                         color='Population_U5',
                          color_continuous_scale='Purples')
             fig7.update_layout(height=350)
             st.plotly_chart(fig7, use_container_width=True)
         
         with col2:
-            fig8 = px.scatter(filtered_df, x='Poverty_Rate', y='Stunting',
-                             text='District', title='Poverty Rate vs Stunting Rate',
+            fig8 = px.scatter(filtered_df, x='Population_U5', y='Stunting',
+                             text='District', title='Population U5 vs Stunting Rate',
                              size='Stunting', color='Stunting')
             fig8.update_layout(height=350)
             st.plotly_chart(fig8, use_container_width=True)
@@ -698,7 +712,7 @@ elif page == "💰 Socioeconomic":
     with col1:
         fig_poverty = px.scatter(district_df, x='Poverty_Rate', y='Stunting',
                                 text='District', title='Poverty Rate vs Stunting',
-                                size='Stunting', color='Stunting',
+                                size='Population_U5', color='Stunting',
                                 color_continuous_scale='RdYlGn_r')
         fig_poverty.update_traces(textposition='top center')
         fig_poverty.update_layout(height=400)
@@ -762,14 +776,14 @@ elif page == "🌾 Agriculture":
     with col3:
         fig_scatter1 = px.scatter(district_df, x='Food_Insecurity', y='Stunting',
                                  text='District', title='Food Insecurity vs Stunting',
-                                 size='Stunting', color='Dietary_Diversity')
+                                 size='Population_U5', color='Dietary_Diversity')
         fig_scatter1.update_layout(height=350)
         st.plotly_chart(fig_scatter1, use_container_width=True)
     
     with col4:
         fig_scatter2 = px.scatter(district_df, x='Dietary_Diversity', y='Anemia',
                                  text='District', title='Dietary Diversity vs Anemia',
-                                 size='Stunting', color='Stunting')
+                                 size='Population_U5', color='Stunting')
         fig_scatter2.update_layout(height=350)
         st.plotly_chart(fig_scatter2, use_container_width=True)
     
@@ -827,7 +841,7 @@ elif page == "🌍 Environment":
     with col4:
         fig_wash = px.scatter(district_df, x='Water_Access', y='Sanitation_Access',
                              text='District', title='WASH Access Comparison',
-                             size='Stunting', color='Stunting')
+                             size='Population_U5', color='Stunting')
         fig_wash.update_layout(height=350)
         st.plotly_chart(fig_wash, use_container_width=True)
     
@@ -840,16 +854,42 @@ elif page == "🌍 Environment":
     col1, col2 = st.columns(2)
     
     with col1:
-        fig_water_impact = px.scatter(district_df, x='Water_Access', y='Stunting',
-                                     text='District', title='Water Access vs Stunting Rate',
-                                     trendline='ols', size='Stunting')
+        # Use trendline='ols' only when statsmodels is available; otherwise overlay a simple numpy fit
+        try:
+            import statsmodels
+            have_statsmodels = True
+        except Exception:
+            have_statsmodels = False
+
+        if have_statsmodels:
+            fig_water_impact = px.scatter(district_df, x='Water_Access', y='Stunting',
+                                         text='District', title='Water Access vs Stunting Rate',
+                                         trendline='ols', size='Population_U5')
+        else:
+            fig_water_impact = px.scatter(district_df, x='Water_Access', y='Stunting',
+                                         text='District', title='Water Access vs Stunting Rate',
+                                         size='Population_U5')
+            # compute linear fit and add as a trace
+            z = np.polyfit(district_df['Water_Access'], district_df['Stunting'], 1)
+            p = np.poly1d(z)
+            xs = np.linspace(district_df['Water_Access'].min(), district_df['Water_Access'].max(), 50)
+            fig_water_impact.add_traces(go.Scatter(x=xs, y=p(xs), mode='lines', name='Linear fit', line=dict(color='red')))
         fig_water_impact.update_layout(height=350)
         st.plotly_chart(fig_water_impact, use_container_width=True)
     
     with col2:
-        fig_health_impact = px.scatter(district_df, x='Health_Facility_Dist_KM', y='Stunting',
-                                      text='District', title='Distance to Health Facility vs Stunting',
-                                      trendline='ols', size='Stunting')
+        if have_statsmodels:
+            fig_health_impact = px.scatter(district_df, x='Health_Facility_Dist_KM', y='Stunting',
+                                          text='District', title='Distance to Health Facility vs Stunting',
+                                          trendline='ols', size='Population_U5')
+        else:
+            fig_health_impact = px.scatter(district_df, x='Health_Facility_Dist_KM', y='Stunting',
+                                          text='District', title='Distance to Health Facility vs Stunting',
+                                          size='Population_U5')
+            z2 = np.polyfit(district_df['Health_Facility_Dist_KM'], district_df['Stunting'], 1)
+            p2 = np.poly1d(z2)
+            xs2 = np.linspace(district_df['Health_Facility_Dist_KM'].min(), district_df['Health_Facility_Dist_KM'].max(), 50)
+            fig_health_impact.add_traces(go.Scatter(x=xs2, y=p2(xs2), mode='lines', name='Linear fit', line=dict(color='red')))
         fig_health_impact.update_layout(height=350)
         st.plotly_chart(fig_health_impact, use_container_width=True)
     
@@ -908,11 +948,11 @@ elif page == "📈 Analytics":
         st.markdown('<div class="section-card">', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Intervention Priority Matrix</div>', unsafe_allow_html=True)
         
-        fig_matrix = px.scatter(district_df, x='Risk_Score', y='Poverty_Rate',
-                               text='District', title='Risk vs Poverty Rate',
+        fig_matrix = px.scatter(district_df, x='Risk_Score', y='Population_U5',
+                               text='District', title='Risk vs Population Under 5',
                                size='Stunting', color='Poverty_Rate',
                                color_continuous_scale='Reds')
-        fig_matrix.add_hline(y=district_df['Poverty_Rate'].median(), 
+        fig_matrix.add_hline(y=district_df['Population_U5'].median(), 
                             line_dash="dash", line_color="gray")
         fig_matrix.add_vline(x=district_df['Risk_Score'].median(), 
                             line_dash="dash", line_color="gray")
