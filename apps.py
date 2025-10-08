@@ -215,13 +215,13 @@ def render_child_health(filtered_df, year_df, selected_year):
     # KPI Cards
     kpis = html.Div([
         html.Div([
-            create_kpi_card('National Stunting Rate', year_df['Stunting %'].mean(), 'Children under 5', 'highlight_red')
+            create_kpi_card('Stunting Rate', filtered_df['Stunting %'].mean(), 'Children under 5', 'highlight_red')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
         html.Div([
-            create_kpi_card('National Wasting Rate', year_df['Wasting %'].mean(), 'Acute malnutrition', 'highlight_orange')
+            create_kpi_card('Wasting Rate', filtered_df['Wasting %'].mean(), 'Acute malnutrition', 'highlight_orange')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
         html.Div([
-            create_kpi_card('National Underweight Rate', year_df['Underweight %'].mean(), 'Weight for age', 'highlight_orange')
+            create_kpi_card('Underweight Rate', filtered_df['Underweight %'].mean(), 'Weight for age', 'highlight_orange')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
     ])
     
@@ -237,8 +237,13 @@ def render_child_health(filtered_df, year_df, selected_year):
     )
     fig_top_stunting.update_layout(showlegend=False, height=400)
     
-    # Trend over time
-    trend_df = df.groupby('Year')[['Stunting %', 'Wasting %', 'Underweight %']].mean().reset_index()
+    # Trend over time (respect province/district filters, ignore year filter)
+    selected_provinces = filtered_df['Province'].dropna().unique()
+    selected_districts = filtered_df['District'].dropna().unique()
+    trend_base = df[df['Province'].isin(selected_provinces)].copy()
+    if len(selected_districts) == 1:
+        trend_base = trend_base[trend_base['District'] == selected_districts[0]]
+    trend_df = trend_base.groupby('Year')[['Stunting %', 'Wasting %', 'Underweight %']].mean().reset_index()
     fig_trend = go.Figure()
     fig_trend.add_trace(go.Scatter(x=trend_df['Year'], y=trend_df['Stunting %'], 
                                    mode='lines+markers', name='Stunting', 
@@ -249,10 +254,10 @@ def render_child_health(filtered_df, year_df, selected_year):
     fig_trend.add_trace(go.Scatter(x=trend_df['Year'], y=trend_df['Underweight %'], 
                                    mode='lines+markers', name='Underweight',
                                    line=dict(color='#f59e0b', width=3)))
-    fig_trend.update_layout(title='Malnutrition Trends (2005-2025)', height=400)
+    fig_trend.update_layout(title='Malnutrition Trends (filtered selection)', height=400)
     
-    # Provincial comparison
-    province_df = year_df.groupby('Province')['Stunting %'].mean().reset_index()
+    # Provincial comparison (respects current filters)
+    province_df = filtered_df.groupby('Province')['Stunting %'].mean().reset_index()
     fig_province = px.bar(
         province_df,
         x='Province',
