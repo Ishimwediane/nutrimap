@@ -285,9 +285,9 @@ def render_child_health(filtered_df, year_df, selected_year):
 
 def render_maternal_health(filtered_df, year_df, selected_year):
     # Use available columns from dataset
-    mothers_edu_col = "Mother's education level (%)" if "Mother's education level (%)" in year_df.columns else None
-    kpi1_value = year_df['Vitamin A %'].mean() if 'Vitamin A %' in year_df.columns else np.nan
-    kpi2_value = year_df[mothers_edu_col].mean() if mothers_edu_col else np.nan
+    mothers_edu_col = "Mother's education level (%)" if "Mother's education level (%)" in df.columns else None
+    kpi1_value = filtered_df['Vitamin A %'].mean() if 'Vitamin A %' in filtered_df.columns else np.nan
+    kpi2_value = filtered_df[mothers_edu_col].mean() if mothers_edu_col and mothers_edu_col in filtered_df.columns else np.nan
     combined = np.nanmean([kpi1_value, kpi2_value])
 
     kpis = html.Div([
@@ -302,9 +302,9 @@ def render_maternal_health(filtered_df, year_df, selected_year):
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
     ])
     
-    # Provincial comparison (Mother's education)
-    if mothers_edu_col:
-        province_medu = year_df.groupby('Province')[mothers_edu_col].mean().reset_index()
+    # Provincial comparison (Mother's education) – respects current filters
+    if mothers_edu_col and mothers_edu_col in filtered_df.columns:
+        province_medu = filtered_df.groupby('Province')[mothers_edu_col].mean().reset_index()
         fig_anc = px.bar(
             province_medu,
             x='Province',
@@ -319,7 +319,13 @@ def render_maternal_health(filtered_df, year_df, selected_year):
         fig_anc.update_layout(height=400, title='Maternal Indicator by Province (data unavailable)')
     
     # Maternal-related trends using available indicators
-    maternal_trend = df.groupby('Year')[[c for c in ['Vitamin A %','Immunization %'] if c in df.columns]].mean().reset_index()
+    # Respect province/district filters (ignore year filter to show time series)
+    selected_provinces = filtered_df['Province'].dropna().unique()
+    selected_districts = filtered_df['District'].dropna().unique()
+    trend_base = df[df['Province'].isin(selected_provinces)].copy()
+    if len(selected_districts) == 1:
+        trend_base = trend_base[trend_base['District'] == selected_districts[0]]
+    maternal_trend = trend_base.groupby('Year')[[c for c in ['Vitamin A %','Immunization %'] if c in trend_base.columns]].mean().reset_index()
     fig_maternal_trend = go.Figure()
     if 'Vitamin A %' in maternal_trend.columns:
         fig_maternal_trend.add_trace(go.Scatter(x=maternal_trend['Year'], y=maternal_trend['Vitamin A %'],
@@ -331,9 +337,9 @@ def render_maternal_health(filtered_df, year_df, selected_year):
                                                line=dict(color='#ec4899', width=3)))
     fig_maternal_trend.update_layout(title='Maternal & Child Health Trends (Proxies)', height=400)
     
-    # District heatmap using Mother's education proxy (if available)
-    if mothers_edu_col:
-        district_maternal = year_df.pivot_table(
+    # District heatmap using Mother's education proxy (if available) – filtered year slice
+    if mothers_edu_col and mothers_edu_col in filtered_df.columns:
+        district_maternal = filtered_df.pivot_table(
             values=mothers_edu_col,
             index='District',
             columns='Province'
@@ -367,18 +373,18 @@ def render_maternal_health(filtered_df, year_df, selected_year):
 def render_immunization(filtered_df, year_df, selected_year):
     kpis = html.Div([
         html.Div([
-            create_kpi_card('Immunization Coverage', year_df['Immunization %'].mean(), 'All vaccines', 'success')
+            create_kpi_card('Immunization Coverage', filtered_df['Immunization %'].mean(), 'All vaccines', 'primary_green')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
         html.Div([
-            create_kpi_card('Vitamin A Supplementation', year_df['Vitamin A %'].mean(), 'Children 6-59 months', 'warning')
+            create_kpi_card('Vitamin A Supplementation', filtered_df['Vitamin A %'].mean(), 'Children 6-59 months', 'highlight_orange')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
         html.Div([
-            create_kpi_card('Anemia Prevalence', year_df['Anemia %'].mean(), 'Children under 5', 'danger')
+            create_kpi_card('Anemia Prevalence', filtered_df['Anemia %'].mean(), 'Children under 5', 'highlight_red')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
     ])
     
     # Immunization by province
-    province_immun = year_df.groupby('Province')['Immunization %'].mean().reset_index()
+    province_immun = filtered_df.groupby('Province')['Immunization %'].mean().reset_index()
     fig_immun = px.bar(
         province_immun,
         x='Province',
@@ -401,13 +407,18 @@ def render_immunization(filtered_df, year_df, selected_year):
     )
     fig_lowest.update_layout(height=400)
     
-    # Immunization trends
-    immun_trend = df.groupby('Year')['Immunization %'].mean().reset_index()
+    # Immunization trends (respect province/district filters, ignore year filter for full series)
+    selected_provinces = filtered_df['Province'].dropna().unique()
+    selected_districts = filtered_df['District'].dropna().unique()
+    trend_base = df[df['Province'].isin(selected_provinces)].copy()
+    if len(selected_districts) == 1:
+        trend_base = trend_base[trend_base['District'] == selected_districts[0]]
+    immun_trend = trend_base.groupby('Year')['Immunization %'].mean().reset_index()
     fig_immun_trend = px.line(
         immun_trend,
         x='Year',
         y='Immunization %',
-        title='National Immunization Coverage Trend',
+        title='Immunization Coverage Trend (filtered selection)',
         markers=True
     )
     fig_immun_trend.update_traces(line=dict(color=colors['primary_green'], width=3))
