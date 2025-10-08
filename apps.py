@@ -442,16 +442,16 @@ def render_immunization(filtered_df, year_df, selected_year):
 def render_socioeconomic(filtered_df, year_df, selected_year):
     kpis = html.Div([
         html.Div([
-            create_kpi_card('Access to Clean Water', year_df['Access_Clean_Water_pct'].mean(), 
-                          'Population coverage', 'primary')
+            create_kpi_card('Access to Clean Water', filtered_df['Access_Clean_Water_pct'].mean(), 
+                          'Population coverage', 'primary_blue')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
         html.Div([
-            create_kpi_card('Access to Sanitation', year_df['Access_Sanitation_pct'].mean(), 
-                          'Improved facilities', 'primary')
+            create_kpi_card('Access to Sanitation', filtered_df['Access_Sanitation_pct'].mean(), 
+                          'Improved facilities', 'primary_blue')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
         html.Div([
-            create_kpi_card('Poverty Rate', year_df['Poverty_Rate %'].mean(), 
-                          'Below poverty line', 'danger')
+            create_kpi_card('Poverty Rate', filtered_df['Poverty_Rate %'].mean(), 
+                          'Below poverty line', 'highlight_red')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
     ])
     
@@ -467,8 +467,8 @@ def render_socioeconomic(filtered_df, year_df, selected_year):
     )
     fig_scatter.update_layout(height=450)
     
-    # WASH access by province
-    province_wash = year_df.groupby('Province')[['Access_Clean_Water_pct', 'Access_Sanitation_pct']].mean().reset_index()
+    # WASH access by province (filtered)
+    province_wash = filtered_df.groupby('Province')[['Access_Clean_Water_pct', 'Access_Sanitation_pct']].mean().reset_index()
     fig_wash = go.Figure()
     fig_wash.add_trace(go.Bar(x=province_wash['Province'], y=province_wash['Access_Clean_Water_pct'],
                               name='Clean Water', marker_color='#3b82f6'))
@@ -476,8 +476,8 @@ def render_socioeconomic(filtered_df, year_df, selected_year):
                               name='Sanitation', marker_color='#14b8a6'))
     fig_wash.update_layout(title='WASH Access by Province', barmode='group', height=400)
     
-    # Food insecurity by province
-    province_food = year_df.groupby('Province')['Food_Insecurity_pct'].mean().reset_index()
+    # Food insecurity by province (filtered)
+    province_food = filtered_df.groupby('Province')['Food_Insecurity_pct'].mean().reset_index()
     fig_food = px.bar(
         province_food,
         x='Province',
