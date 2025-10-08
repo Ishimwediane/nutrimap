@@ -52,12 +52,13 @@ df = load_data()
 
 # Color schemes
 colors = {
-    'background': '#f8f9fa',
-    'card': '#ffffff',
-    'primary': '#1e40af',
-    'success': '#059669',
-    'warning': '#d97706',
-    'danger': '#dc2626',
+    'background': '#F5F5F5',  # Neutral Gray
+    'card': '#FFFFFF',
+    'primary_green': '#4CAF50',  # Health, agriculture
+    'primary_blue': '#1976D2',   # Economy, policy
+    'neutral_gray': '#9E9E9E',
+    'highlight_orange': '#FF5722',
+    'highlight_red': '#F44336',
     'text': '#1f2937'
 }
 
@@ -70,14 +71,14 @@ app.layout = html.Div([
             'color': 'white',
             'padding': '20px',
             'margin': '0',
-            'background': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+            'background': f"linear-gradient(135deg, {colors['primary_green']} 0%, {colors['primary_blue']} 100%)"
         }),
         html.P('Fighting Hidden Hunger Through Data-Driven Insights', style={
             'textAlign': 'center',
             'color': 'white',
             'padding': '0 20px 20px 20px',
             'margin': '0',
-            'background': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+            'background': f"linear-gradient(135deg, {colors['primary_green']} 0%, {colors['primary_blue']} 100%)"
         })
     ]),
     
@@ -186,16 +187,27 @@ def render_content(tab, selected_year, selected_province, selected_district):
         return render_recommendations(year_df, selected_year)
 
 def create_kpi_card(title, value, subtitle, color='primary'):
+    color_map = {
+        'primary': colors['primary_blue'],
+        'success': colors['primary_green'],
+        'warning': colors['highlight_orange'],
+        'danger': colors['highlight_red'],
+        'primary_green': colors['primary_green'],
+        'primary_blue': colors['primary_blue'],
+        'highlight_orange': colors['highlight_orange'],
+        'highlight_red': colors['highlight_red']
+    }
+    resolved = color_map.get(color, colors['primary_blue'])
     return html.Div([
         html.H4(title, style={'margin': '0', 'color': colors['text'], 'fontSize': '14px'}),
-        html.H2(f"{value:.1f}%", style={'margin': '10px 0', 'color': colors[color], 'fontSize': '32px', 'fontWeight': 'bold'}),
+        html.H2(f"{value:.1f}%", style={'margin': '10px 0', 'color': resolved, 'fontSize': '32px', 'fontWeight': 'bold'}),
         html.P(subtitle, style={'margin': '0', 'color': '#6b7280', 'fontSize': '12px'})
     ], style={
         'backgroundColor': colors['card'],
         'padding': '20px',
         'borderRadius': '10px',
         'boxShadow': '0 2px 4px rgba(0,0,0,0.1)',
-        'borderLeft': f'4px solid {colors[color]}',
+        'borderLeft': f'4px solid {resolved}',
         'minHeight': '120px'
     })
 
@@ -203,13 +215,13 @@ def render_child_health(filtered_df, year_df, selected_year):
     # KPI Cards
     kpis = html.Div([
         html.Div([
-            create_kpi_card('National Stunting Rate', year_df['Stunting %'].mean(), 'Children under 5', 'danger')
+            create_kpi_card('National Stunting Rate', year_df['Stunting %'].mean(), 'Children under 5', 'highlight_red')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
         html.Div([
-            create_kpi_card('National Wasting Rate', year_df['Wasting %'].mean(), 'Acute malnutrition', 'warning')
+            create_kpi_card('National Wasting Rate', year_df['Wasting %'].mean(), 'Acute malnutrition', 'highlight_orange')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
         html.Div([
-            create_kpi_card('National Underweight Rate', year_df['Underweight %'].mean(), 'Weight for age', 'warning')
+            create_kpi_card('National Underweight Rate', year_df['Underweight %'].mean(), 'Weight for age', 'highlight_orange')
         ], style={'width': '32%', 'display': 'inline-block', 'padding': '10px'}),
     ])
     
@@ -230,10 +242,10 @@ def render_child_health(filtered_df, year_df, selected_year):
     fig_trend = go.Figure()
     fig_trend.add_trace(go.Scatter(x=trend_df['Year'], y=trend_df['Stunting %'], 
                                    mode='lines+markers', name='Stunting', 
-                                   line=dict(color=colors['danger'], width=3)))
+                                   line=dict(color=colors['highlight_red'], width=3)))
     fig_trend.add_trace(go.Scatter(x=trend_df['Year'], y=trend_df['Wasting %'], 
                                    mode='lines+markers', name='Wasting',
-                                   line=dict(color=colors['warning'], width=3)))
+                                   line=dict(color=colors['highlight_orange'], width=3)))
     fig_trend.add_trace(go.Scatter(x=trend_df['Year'], y=trend_df['Underweight %'], 
                                    mode='lines+markers', name='Underweight',
                                    line=dict(color='#f59e0b', width=3)))
@@ -393,7 +405,7 @@ def render_immunization(filtered_df, year_df, selected_year):
         title='National Immunization Coverage Trend',
         markers=True
     )
-    fig_immun_trend.update_traces(line=dict(color=colors['success'], width=3))
+    fig_immun_trend.update_traces(line=dict(color=colors['primary_green'], width=3))
     fig_immun_trend.update_layout(height=400)
     
     return html.Div([
@@ -506,8 +518,7 @@ def render_performance(year_df, selected_year):
             'borderRadius': '10px',
             'boxShadow': '0 4px 6px rgba(0,0,0,0.1)',
             'width': '48%',
-            'display': 'inline-block',
-            'margin': '10px'
+            'display': 'block'
         }),
         html.Div([
             html.H3('⚠️ Needs Most Support', style={'color': 'white', 'margin': '0 0 10px 0'}),
@@ -520,10 +531,15 @@ def render_performance(year_df, selected_year):
             'borderRadius': '10px',
             'boxShadow': '0 4px 6px rgba(0,0,0,0.1)',
             'width': '48%',
-            'display': 'inline-block',
-            'margin': '10px'
+            'display': 'block'
         })
-    ], style={'textAlign': 'center'})
+    ], style={
+        'display': 'flex',
+        'flexWrap': 'nowrap',
+        'justifyContent': 'space-between',
+        'alignItems': 'stretch',
+        'gap': '20px'
+    })
     
     # Top 5 districts chart
     fig_top = px.bar(
@@ -533,7 +549,7 @@ def render_performance(year_df, selected_year):
         orientation='h',
         title='Top 5 Performing Districts',
         color='Health_Score',
-        color_continuous_scale='Greens',
+        color_continuous_scale=[[0, colors['neutral_gray']], [1, colors['primary_green']]],
         text='Health_Score'
     )
     fig_top.update_traces(texttemplate='%{text:.1f}', textposition='outside')
@@ -547,7 +563,7 @@ def render_performance(year_df, selected_year):
         orientation='h',
         title='Bottom 5 Districts (Priority for Intervention)',
         color='Health_Score',
-        color_continuous_scale='Reds_r',
+        color_continuous_scale=[[0, colors['highlight_red']], [1, colors['neutral_gray']]],
         text='Health_Score'
     )
     fig_bottom.update_traces(texttemplate='%{text:.1f}', textposition='outside')
@@ -629,10 +645,10 @@ def render_recommendations(year_df, selected_year):
             'padding': '25px',
             'borderRadius': '10px',
             'border': '3px solid #dc2626',
-            'width': '30%',
-            'display': 'inline-block',
+            'width': '32%',
+            'display': 'block',
             'verticalAlign': 'top',
-            'margin': '10px'
+            'margin': '0'
         }),
         
         # Success Stories
@@ -652,10 +668,10 @@ def render_recommendations(year_df, selected_year):
             'padding': '25px',
             'borderRadius': '10px',
             'border': '3px solid #059669',
-            'width': '30%',
-            'display': 'inline-block',
+            'width': '32%',
+            'display': 'block',
             'verticalAlign': 'top',
-            'margin': '10px'
+            'margin': '0'
         }),
         
         # Key Interventions
@@ -674,12 +690,19 @@ def render_recommendations(year_df, selected_year):
             'padding': '25px',
             'borderRadius': '10px',
             'border': '3px solid #1e40af',
-            'width': '30%',
-            'display': 'inline-block',
+            'width': '32%',
+            'display': 'block',
             'verticalAlign': 'top',
-            'margin': '10px'
+            'margin': '0'
         })
-    ], style={'textAlign': 'center'})
+    ], style={
+        'textAlign': 'center',
+        'display': 'flex',
+        'flexWrap': 'nowrap',
+        'justifyContent': 'space-between',
+        'alignItems': 'stretch',
+        'gap': '20px'
+    })
     
     # Provincial summary table
     province_summary = year_df.groupby('Province').agg({
