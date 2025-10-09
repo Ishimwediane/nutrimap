@@ -55,10 +55,10 @@ colors = {
     'background': '#F5F5F5',  # Neutral Gray
     'card': '#FFFFFF',
     'primary_green': '#4CAF50',  # Health, agriculture
-    'primary_blue': '#1976D2',   # Economy, policy
+    'primary_blue': '#1B3454',   # Economy, policy (updated)
     'neutral_gray': '#9E9E9E',
     'highlight_orange': '#FF5722',
-    'highlight_red': '#F44336',
+    'highlight_red': '#c0392b',
     'text': '#1f2937'
 }
 
@@ -66,12 +66,12 @@ colors = {
 app.layout = html.Div([
     # Header
     html.Div([
-        html.H1('🌍 NutriMap Rwanda', style={
+        html.H1('NutriMap Rwanda', style={
             'textAlign': 'center',
             'color': 'white',
             'padding': '20px',
             'margin': '0',
-            'background': f"linear-gradient(135deg, {colors['primary_green']} 0%, {colors['primary_blue']} 100%)"
+        'background': f"linear-gradient(135deg, {colors['primary_green']} 0%, {colors['primary_blue']} 100%)"
         }),
         html.P('Fighting Hidden Hunger Through Data-Driven Insights', style={
             'textAlign': 'center',
@@ -127,12 +127,12 @@ app.layout = html.Div([
     
     # Tabs
     dcc.Tabs(id='tabs', value='child-health', children=[
-        dcc.Tab(label='🧒 Child Nutrition & Health', value='child-health'),
-        dcc.Tab(label='🤰 Maternal Health', value='maternal-health'),
-        dcc.Tab(label='💉 Immunization & Disease', value='immunization'),
-        dcc.Tab(label='💰 Socioeconomic Factors', value='socioeconomic'),
-        dcc.Tab(label='📊 Performance & Rankings', value='performance'),
-        dcc.Tab(label='📋 Policy Recommendations', value='recommendations'),
+        dcc.Tab(label=' Child Nutrition & Health', value='child-health'),
+        dcc.Tab(label=' Maternal Health', value='maternal-health'),
+        dcc.Tab(label=' Immunization & Disease', value='immunization'),
+        dcc.Tab(label=' Socioeconomic Factors', value='socioeconomic'),
+        dcc.Tab(label=' Performance & Rankings', value='performance'),
+        dcc.Tab(label=' Policy Recommendations', value='recommendations'),
     ], style={'margin': '20px'}),
     
     # Content
@@ -246,8 +246,8 @@ def render_child_health(filtered_df, year_df, selected_year):
     trend_df = trend_base.groupby('Year')[['Stunting %', 'Wasting %', 'Underweight %']].mean().reset_index()
     fig_trend = go.Figure()
     fig_trend.add_trace(go.Scatter(x=trend_df['Year'], y=trend_df['Stunting %'], 
-                                   mode='lines+markers', name='Stunting', 
-                                   line=dict(color=colors['highlight_red'], width=3)))
+                                       mode='lines+markers', name='Stunting', 
+                                       line=dict(color=colors['highlight_red'], width=3)))
     fig_trend.add_trace(go.Scatter(x=trend_df['Year'], y=trend_df['Wasting %'], 
                                    mode='lines+markers', name='Wasting',
                                    line=dict(color=colors['highlight_orange'], width=3)))
@@ -471,9 +471,9 @@ def render_socioeconomic(filtered_df, year_df, selected_year):
     province_wash = filtered_df.groupby('Province')[['Access_Clean_Water_pct', 'Access_Sanitation_pct']].mean().reset_index()
     fig_wash = go.Figure()
     fig_wash.add_trace(go.Bar(x=province_wash['Province'], y=province_wash['Access_Clean_Water_pct'],
-                              name='Clean Water', marker_color='#3b82f6'))
+                              name='Clean Water', marker_color=colors['primary_blue']))
     fig_wash.add_trace(go.Bar(x=province_wash['Province'], y=province_wash['Access_Sanitation_pct'],
-                              name='Sanitation', marker_color='#14b8a6'))
+                              name='Sanitation', marker_color=colors['primary_green']))
     fig_wash.update_layout(title='WASH Access by Province', barmode='group', height=400)
     
     # Food insecurity by province (filtered)
@@ -524,12 +524,12 @@ def render_performance(year_df, selected_year):
     
     header_cards = html.Div([
         html.Div([
-            html.H3('🏆 Best Performing District', style={'color': 'white', 'margin': '0 0 10px 0'}),
+            html.H3(' Best Performing District', style={'color': 'white', 'margin': '0 0 10px 0'}),
             html.H2(best['District'], style={'color': 'white', 'margin': '0 0 5px 0'}),
             html.P(f"{best['Province']} • Score: {best['Health_Score']:.1f}", 
                   style={'color': 'white', 'margin': '0'})
         ], style={
-            'background': 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+        'background': f"linear-gradient(135deg, {colors['primary_green']} 0%, #047857 100%)",
             'padding': '30px',
             'borderRadius': '10px',
             'boxShadow': '0 4px 6px rgba(0,0,0,0.1)',
@@ -542,7 +542,7 @@ def render_performance(year_df, selected_year):
             html.P(f"{worst['Province']} • Score: {worst['Health_Score']:.1f}", 
                   style={'color': 'white', 'margin': '0'})
         ], style={
-            'background': 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
+            'background': f"linear-gradient(135deg, {colors['highlight_red']} 0%, #991b1b 100%)",
             'padding': '30px',
             'borderRadius': '10px',
             'boxShadow': '0 4px 6px rgba(0,0,0,0.1)',
@@ -629,12 +629,12 @@ def render_recommendations(year_df, selected_year):
     
     # Header
     header = html.Div([
-        html.H2('📋 Policy Recommendations & Action Plan', 
+        html.H2(' Policy Recommendations & Action Plan', 
                style={'color': 'white', 'margin': '0 0 10px 0', 'fontSize': '28px'}),
         html.P(f'Data-Driven Insights for Targeted Interventions • Year {selected_year}',
               style={'color': 'white', 'margin': '0', 'fontSize': '16px'})
     ], style={
-        'background': 'linear-gradient(135deg, #1e40af 0%, #6366f1 100%)',
+    'background': f"linear-gradient(135deg, {colors['primary_blue']} 0%, {colors['primary_blue']} 100%)",
         'padding': '40px',
         'borderRadius': '10px',
         'textAlign': 'center',
@@ -647,7 +647,7 @@ def render_recommendations(year_df, selected_year):
         # Urgent Priority
         html.Div([
             html.Div('⚠️', style={'fontSize': '40px', 'marginBottom': '10px'}),
-            html.H3('Urgent Priority Districts', style={'color': '#dc2626', 'marginBottom': '15px'}),
+            html.H3('Urgent Priority Districts', style={'color': colors['highlight_red'], 'marginBottom': '15px'}),
             html.Div([
                 html.Div([
                     html.P(f"{i+1}. {row['District']}", 
@@ -660,7 +660,7 @@ def render_recommendations(year_df, selected_year):
             'backgroundColor': '#fee2e2',
             'padding': '25px',
             'borderRadius': '10px',
-            'border': '3px solid #dc2626',
+            'border': f'3px solid {colors['highlight_red']}',
             'width': '32%',
             'display': 'block',
             'verticalAlign': 'top',
@@ -670,7 +670,7 @@ def render_recommendations(year_df, selected_year):
         # Success Stories
         html.Div([
             html.Div('🏆', style={'fontSize': '40px', 'marginBottom': '10px'}),
-            html.H3('Success Stories', style={'color': '#059669', 'marginBottom': '15px'}),
+            html.H3('Success Stories', style={'color': colors['primary_green'], 'marginBottom': '15px'}),
             html.Div([
                 html.Div([
                     html.P(f"{i+1}. {row['District']}", 
@@ -683,7 +683,7 @@ def render_recommendations(year_df, selected_year):
             'backgroundColor': '#d1fae5',
             'padding': '25px',
             'borderRadius': '10px',
-            'border': '3px solid #059669',
+            'border': f'3px solid {colors['primary_green']}',
             'width': '32%',
             'display': 'block',
             'verticalAlign': 'top',
@@ -693,7 +693,7 @@ def render_recommendations(year_df, selected_year):
         # Key Interventions
         html.Div([
             html.Div('💡', style={'fontSize': '40px', 'marginBottom': '10px'}),
-            html.H3('Key Interventions', style={'color': '#1e40af', 'marginBottom': '15px'}),
+            html.H3('Key Interventions', style={'color': colors['primary_blue'], 'marginBottom': '15px'}),
             html.Ul([
                 html.Li('School feeding programs', style={'margin': '8px 0', 'fontSize': '14px'}),
                 html.Li('Micronutrient supplementation', style={'margin': '8px 0', 'fontSize': '14px'}),
@@ -705,7 +705,7 @@ def render_recommendations(year_df, selected_year):
             'backgroundColor': '#dbeafe',
             'padding': '25px',
             'borderRadius': '10px',
-            'border': '3px solid #1e40af',
+            'border': f'3px solid {colors['primary_blue']}',
             'width': '32%',
             'display': 'block',
             'verticalAlign': 'top',
@@ -803,8 +803,8 @@ def render_recommendations(year_df, selected_year):
         html.H3('🎯 Recommended Action Plan', style={'color': colors['text'], 'marginBottom': '20px'}),
         html.Div([
             html.Div([
-                html.H4('1. Immediate Actions (0-6 months)', 
-                       style={'color': '#dc2626', 'marginBottom': '10px'}),
+          html.H4('1. Immediate Actions (0-6 months)', 
+              style={'color': colors['highlight_red'], 'marginBottom': '10px'}),
                 html.Ul([
                     html.Li('Deploy mobile health units to priority districts'),
                     html.Li('Distribute micronutrient supplements'),
@@ -826,8 +826,8 @@ def render_recommendations(year_df, selected_year):
         ]),
         html.Div([
             html.Div([
-                html.H4('3. Medium-term Strategies (1-3 years)', 
-                       style={'color': '#3b82f6', 'marginBottom': '10px'}),
+          html.H4('3. Medium-term Strategies (1-3 years)', 
+              style={'color': colors['primary_blue'], 'marginBottom': '10px'}),
                 html.Ul([
                     html.Li('Develop sustainable food systems'),
                     html.Li('Strengthen health systems'),
@@ -837,8 +837,8 @@ def render_recommendations(year_df, selected_year):
             ], style={'width': '48%', 'display': 'inline-block', 'verticalAlign': 'top', 'padding': '15px'}),
             
             html.Div([
-                html.H4('4. Long-term Vision (3-5 years)', 
-                       style={'color': '#059669', 'marginBottom': '10px'}),
+          html.H4('4. Long-term Vision (3-5 years)', 
+              style={'color': colors['primary_green'], 'marginBottom': '10px'}),
                 html.Ul([
                     html.Li('Achieve universal immunization coverage'),
                     html.Li('Reduce stunting below 20% nationally'),

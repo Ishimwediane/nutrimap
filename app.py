@@ -65,7 +65,7 @@ st.markdown("""
     .metric-card:hover {
         transform: translateY(-5px);
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-    }
+                background: linear-gradient(180deg, #1B3454 0%, #1B3454 100%);
     
     .metric-value {
         font-size: 2.8rem;
@@ -80,7 +80,7 @@ st.markdown("""
         text-transform: uppercase;
         letter-spacing: 0.8px;
         font-weight: 600;
-    }
+                border-bottom: 3px solid #1B3454;
     
     .metric-change {
         font-size: 0.85rem;
@@ -89,7 +89,7 @@ st.markdown("""
         display: inline-block;
         margin-top: 8px;
         font-weight: 600;
-    }
+                border-left: 4px solid #1B3454;
     
     .change-positive {
         background: #d5f4e6;
@@ -100,13 +100,13 @@ st.markdown("""
         background: #fadbd8;
         color: #e74c3c;
     }
-    
+                background: #1B3454;
     /* Section styling */
     .section-card {
         background: white;
         padding: 30px;
         border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+                background: linear-gradient(90deg, #1B3454 0%, #143046 100%);
         margin-bottom: 25px;
     }
     
@@ -118,7 +118,7 @@ st.markdown("""
         padding-bottom: 12px;
         border-bottom: 2px solid #ecf0f1;
     }
-    
+                border-left: 4px solid #1B3454;
     /* Progress bars */
     .progress-item {
         margin-bottom: 20px;
