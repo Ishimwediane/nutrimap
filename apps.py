@@ -182,9 +182,9 @@ def render_content(tab, selected_year, selected_province, selected_district):
     elif tab == 'socioeconomic':
         return render_socioeconomic(filtered_df, year_df, selected_year)
     elif tab == 'performance':
-        return render_performance(year_df, selected_year)
+        return render_performance(filtered_df, selected_year)
     elif tab == 'recommendations':
-        return render_recommendations(year_df, selected_year)
+        return render_recommendations(filtered_df, selected_year)
 
 def create_kpi_card(title, value, subtitle, color='primary'):
     color_map = {
@@ -585,12 +585,12 @@ def render_performance(year_df, selected_year):
     fig_bottom.update_traces(texttemplate='%{text:.1f}', textposition='outside')
     fig_bottom.update_layout(height=400, yaxis={'categoryorder':'total descending'})
     
-    # Provincial inequality - box plot
+    # Provincial inequality - box plot (filtered slice)
     fig_box = px.box(
         year_df,
         x='Province',
         y='Health_Score',
-        title='Health Score Distribution by Province (Shows Within-Province Inequality)',
+        title='Health Score Distribution by Province (Filtered Selection)',
         color='Province'
     )
     fig_box.update_layout(height=400, showlegend=False)
@@ -614,7 +614,7 @@ def render_performance(year_df, selected_year):
     ])
 
 def render_recommendations(year_df, selected_year):
-    # Calculate scores
+    # Calculate scores on filtered slice
     year_df['Health_Score'] = (
         (100 - year_df['Stunting %']) * 0.30 +
         (100 - year_df['Wasting %']) * 0.15 +
@@ -627,7 +627,7 @@ def render_recommendations(year_df, selected_year):
     urgent_districts = year_df.nsmallest(3, 'Health_Score')[['District', 'Province', 'Health_Score']]
     success_districts = year_df.nlargest(3, 'Health_Score')[['District', 'Province', 'Health_Score']]
     
-    # Header
+    # Header (kept constant)
     header = html.Div([
         html.H2(' Policy Recommendations & Action Plan', 
                style={'color': 'white', 'margin': '0 0 10px 0', 'fontSize': '28px'}),
