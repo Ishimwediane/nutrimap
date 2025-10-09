@@ -54,7 +54,7 @@ df = load_data()
 colors = {
     'background': '#F5F5F5',  # Neutral Gray
     'card': '#FFFFFF',
-    'primary_green': '#4CAF50',  # Health, agriculture
+    'primary_green': "#1B3454",  # Health, agriculture
     'primary_blue': '#1B3454',   # Economy, policy (updated)
     'neutral_gray': '#9E9E9E',
     'highlight_orange': '#FF5722',
