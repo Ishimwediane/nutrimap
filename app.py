@@ -8,6 +8,7 @@ import numpy as np
 
 # Initialize the Dash app
 app = dash.Dash(__name__, suppress_callback_exceptions=True)
+server = app.server
 
 # Global Plotly theme
 pio.templates.default = 'plotly_white'
