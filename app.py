@@ -8,6 +8,7 @@ import numpy as np
 
 # Initialize the Dash app
 app = dash.Dash(__name__, suppress_callback_exceptions=True)
+server = app.server
 
 # Global Plotly theme
 pio.templates.default = 'plotly_white'
@@ -137,7 +138,7 @@ app.layout = html.Div([
     
     # Content
     html.Div(id='tab-content', style={'padding': '20px'})
-], style={'backgroundColor': colors['background'], 'minHeight': '100vh'})
+], style={'backgroundColor': colors['bacapp.layoutkground'], 'minHeight': '100vh'})
 
 # Callback to update district dropdown based on province
 @callback(
