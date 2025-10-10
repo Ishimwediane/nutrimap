@@ -138,7 +138,7 @@ app.layout = html.Div([
     
     # Content
     html.Div(id='tab-content', style={'padding': '20px'})
-], style={'backgroundColor': colors['bacapp.layoutkground'], 'minHeight': '100vh'})
+], style={'backgroundColor': colors['background'], 'minHeight': '100vh'})
 
 # Callback to update district dropdown based on province
 @callback(
